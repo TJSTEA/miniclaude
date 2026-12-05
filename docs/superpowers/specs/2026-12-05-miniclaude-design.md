@@ -103,7 +103,11 @@ keine zusätzliche Hardware.
 
 - Cloudflare Worker als Relay (kostenlos, öffentlich erreichbar) – **vom Nutzer
   bestätigt**. "Letzte Antwort" liegt im Cloudflare-KV-Speicher (Gratis-Tarif).
-- Modell Haiku 5.5 (schnell/billig); wechselbar per Konfiguration.
+- **Geändert am 2026-12-05 (Nutzerwunsch, kostenlos):** erster Anbieter ist
+  Gemini (Free Tier, Modell `gemini-3.1-flash-lite`, per `MODEL` wechselbar).
+  Das Sprachmodell liegt hinter einer kleinen Schnittstelle, Claude (Haiku 5.5)
+  ist später als zweiter Anbieter nachrüstbar. Der Free Tier darf Eingaben zur
+  Produktverbesserung nutzen.
 - Stateless in v1.
 - Firmware mit PlatformIO/Arduino-Framework und U8g2 für das OLED.
 - Poll statt Push, um den Akku zu schonen.
