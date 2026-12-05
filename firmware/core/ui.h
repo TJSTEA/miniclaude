@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "display.h"
+#include "editor.h"
 #include "keys.h"
 #include "relay.h"
 #include "wifi.h"
@@ -43,6 +44,12 @@ class Ui {
   // Message view
   std::vector<std::string> messageLines_;
 
+  // Editor and quick questions
+  Editor editor_;
+  int quickSel_;
+  int quickTop_;
+  std::vector<std::string> history_;  // newest first, at most 5, no duplicates
+
   void render();
   void showMenu();
   void showBusy(const std::string& text);
@@ -52,7 +59,12 @@ class Ui {
 
   void onKeyMenu(Key key);
   void onKeyAnswer(Key key);
+  void onKeyEditor(Key key);
+  void onKeyQuick(Key key);
   void openInbox();
+  void openEditor(const std::string& initialText);
+  void openQuick();
+  void sendQuestion(const std::string& question);
 };
 
 }  // namespace mc

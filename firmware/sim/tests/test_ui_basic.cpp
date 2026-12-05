@@ -1,43 +1,9 @@
-#include "fakes.h"
-#include "oled.h"
 #include "test.h"
-#include "ui.h"
+#include "ui_fixture.h"
 
 using namespace mc;
+using namespace uitest;
 
-namespace {
-
-struct Fx {
-  OledSim d;
-  FakeHttp http;
-  RelayClient relay;
-  FakeStatus st;
-  FakeWifi wifi;
-  Ui ui;
-
-  Fx() : relay(http), ui(relay, d, st, wifi) { ui.start(); }
-
-  void press(Key k, int times = 1) {
-    for (int i = 0; i < times; i++) ui.onKey(k);
-  }
-  void reply(int status, const std::string& body) { http.responses.push_back(httpResponse(status, body)); }
-  bool endsWith(int row, const std::string& suffix) const {
-    std::string t = d.rowText(row);
-    return t.size() >= suffix.size() && t.compare(t.size() - suffix.size(), suffix.size(), suffix) == 0;
-  }
-};
-
-std::string words(size_t n) {
-  std::string s;
-  while (s.size() < n) s += "lorem ipsum ";
-  return s.substr(0, n);
-}
-
-std::string latestBody(const std::string& source, const std::string& text) {
-  return "{\"id\":\"1\",\"source\":\"" + source + "\",\"text\":\"" + text + "\"}";
-}
-
-}  // namespace
 
 TEST(start_shows_menu) {
   Fx f;
