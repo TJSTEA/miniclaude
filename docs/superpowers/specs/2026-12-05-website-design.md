@@ -58,7 +58,7 @@ firmware/web/
 ### 3D-Modell
 - **three.js**, fest eingecheckt (mit Lizenzdatei), als ES-Modul über eine Import-Map; OrbitControls zum Drehen/Zoomen, auf dem Handy per Finger.
 - Gerät aus Voxeln (InstancedMesh, eine Box pro Voxel) nach den echten Maßen: Gehäuse ca. 60 × 40 × 15 mm (Voxel ≈ 1 mm), 0,96"-OLED oben (aktive Fläche ≈ 22 × 11 mm), 6 Tasten darunter im Steuerkreuz-Layout (Hoch/Runter/Links/Rechts um OK, Zurück daneben), USB-C-Buchse an der Schmalseite. Pixel-Look: flache Farben, harte Kanten, leichte Schatten.
-- Das Display ist eine Fläche mit **CanvasTexture** aus `mc_pixels()`: 128×64, Nachbarpixel ohne Glättung (NearestFilter), OLED-Blau/Weiß auf Schwarz.
+- Das Display ist eine Fläche mit **CanvasTexture** aus `mc_pixels()`: 128×64, Nachbarpixel ohne Glättung (NearestFilter), Farben wie das zweifarbige Modul (oben gelb, unten blau, siehe Gestaltung).
 - Tasten: Antippen/Klicken per Raycast, sichtbarer Druck (Taste fährt 1 Voxel ein), Wiederholung bei Halten für Hoch/Runter wie am Gerät (500 ms, dann alle 120 ms). Zusätzlich Tastatur (Pfeile/WASD, Enter/Leertaste = OK, Backspace/b = Zurück) und eine **2D-Tastenleiste** unter dem Modell für sichere Bedienung am Handy.
 - Kamera-Knöpfe: "Vorne", "Schräg", "Explosionsansicht" (Gehäuseteile, Platine, Akku, OLED auseinandergezogen, zeigt den Innenaufbau). Die Innenteile sind bewusst schematisch.
 
