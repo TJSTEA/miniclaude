@@ -1,0 +1,58 @@
+// Screen state machine for the pocket device. No Arduino dependencies.
+#pragma once
+#include <string>
+#include <vector>
+
+#include "display.h"
+#include "keys.h"
+#include "relay.h"
+#include "wifi.h"
+
+namespace mc {
+
+class StatusProvider {
+ public:
+  virtual ~StatusProvider() {}
+  virtual std::vector<std::string> lines() = 0;
+};
+
+class Ui {
+ public:
+  enum class Screen { Menu, Quick, Editor, Busy, Answer, Message, Status, Wifi };
+
+  Ui(RelayClient& relay, Display& display, StatusProvider& status, WifiService& wifi);
+
+  void start();         // shows the main menu
+  void onKey(Key key);  // handles the key and redraws (flushes at least once)
+  Screen screen() const { return screen_; }
+
+ private:
+  RelayClient& relay_;
+  Display& display_;
+  StatusProvider& status_;
+  WifiService& wifi_;
+
+  Screen screen_;
+  int menuSel_;
+
+  // Answer view
+  std::string answerTitle_;
+  std::vector<std::string> answerLines_;
+  int answerTop_;
+
+  // Message view
+  std::vector<std::string> messageLines_;
+
+  void render();
+  void showMenu();
+  void showBusy(const std::string& text);
+  void showMessage(const std::string& text);
+  void showAnswer(const std::string& title, const std::string& text);
+  void showRelayResult(const RelayResult& r, bool fromInbox);
+
+  void onKeyMenu(Key key);
+  void onKeyAnswer(Key key);
+  void openInbox();
+};
+
+}  // namespace mc

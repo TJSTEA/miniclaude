@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "relay.h"
+#include "ui.h"
 
 struct FakeHttp : mc::Http {
   struct Request {
@@ -132,3 +133,8 @@ inline mc::SavedNetwork savedNet(const std::string& ssid, bool builtin = false) 
   s.builtin = builtin;
   return s;
 }
+
+struct FakeStatus : mc::StatusProvider {
+  std::vector<std::string> data;
+  std::vector<std::string> lines() override { return data; }
+};
