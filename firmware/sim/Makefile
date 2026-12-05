@@ -7,7 +7,7 @@ HDRS = $(wildcard ../core/*.h) $(wildcard *.h) $(wildcard tests/*.h)
 LIB = $(filter-out scenarios.cpp interactive.cpp,$(wildcard *.cpp))
 TESTS = $(wildcard tests/*.cpp)
 
-.PHONY: test clean
+.PHONY: test clean screenshots play
 test: build/tests
 	./build/tests
 
@@ -17,3 +17,20 @@ build/tests: $(CORE) $(LIB) $(TESTS) $(HDRS)
 
 clean:
 	rm -rf build
+
+SCREEN_DIR = ../docs/screens
+
+build/scenarios: $(CORE) $(LIB) scenarios.cpp $(HDRS)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $(CORE) $(LIB) scenarios.cpp -o $@
+
+screenshots: build/scenarios
+	@mkdir -p $(SCREEN_DIR)
+	./build/scenarios $(SCREEN_DIR)
+
+build/play: $(CORE) $(LIB) interactive.cpp $(HDRS)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $(CORE) $(LIB) interactive.cpp -o $@
+
+play: build/play
+	./build/play
