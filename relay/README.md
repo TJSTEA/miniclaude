@@ -131,6 +131,18 @@ curl -H "Authorization: Bearer <DEVICE_TOKEN>" https://<worker>/latest
 
 `/ask` gibt `{"text":"..."}` zurück (reines ASCII, kurz, fürs OLED). `/latest` zeigt die letzte Antwort, egal ob sie aus Telegram oder vom Gerät kam. Gibt es noch keine, kommt eine leere Antwort (Status 204).
 
+## Fotos
+
+Schick deinem Bot ein **Foto** (nicht als Datei, also nicht "Als Dokument senden"). Er beschreibt, was darauf zu sehen ist.
+
+- **Ohne Bildunterschrift:** Gemini beschreibt das Bild kurz auf Deutsch.
+- **Mit Bildunterschrift:** Der Text unter dem Foto ist deine Frage, z. B. "Welche Pflanze ist das?" oder "Übersetz das Schild".
+- Bilder bis 4 MB. Ein Foto zählt wie eine Frage gegen das Tageslimit.
+
+**Datenschutz:** Im kostenlosen Gemini-Tarif darf Google Eingaben zur Produktverbesserung nutzen, also auch deine Fotos. Schick keine Bilder von Personen, Ausweisen, Briefen oder anderen privaten Dingen.
+
+Nach einer Änderung am Code veröffentlichst du die neue Version wieder mit `npm run deploy` (die Secrets bleiben erhalten).
+
 ## Fehlersuche
 
 | Problem | Ursache und Lösung |
@@ -139,6 +151,8 @@ curl -H "Authorization: Bearer <DEVICE_TOKEN>" https://<worker>/latest
 | "Gemini ist gerade nicht erreichbar" | Key falsch oder Modell nicht verfügbar. Ändere `MODEL` in `wrangler.jsonc` auf ein Modell, das in AI Studio für dich angezeigt wird, dann `npm run deploy`. |
 | "Gemini-Limit erreicht" | Du hast das Limit des Free Tiers erreicht. Kurz warten. |
 | "Tageslimit erreicht" | Eingebaute Bremse (`DAILY_LIMIT`, Standard 200 pro Tag). Ändere den Wert in `wrangler.jsonc`. |
+| "Das Bild konnte ich nicht laden" | Telegram-Download fehlgeschlagen, Foto nochmal senden. |
+| "Schick das Bild bitte als Foto" | Du hast das Bild als Datei gesendet. Sende es ohne Haken bei "Als Dokument senden". |
 | Bot antwortet jemand anderem nicht | Gewollt: Antworten gibt es nur für die Chat-ID aus Schritt 6. |
 
 ## Entwicklung
