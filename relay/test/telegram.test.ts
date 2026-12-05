@@ -56,6 +56,15 @@ describe("telegram webhook", () => {
     expect(sent()).toHaveLength(0);
   });
 
+  test("fehlt TELEGRAM_WEBHOOK_SECRET (leer oder nicht gesetzt), lässt auch ein fehlender Header niemanden durch", async () => {
+    const empty = setup({ TELEGRAM_WEBHOOK_SECRET: "" });
+    expect((await empty.post(msg(1, 42, "Hi"), null)).status).toBe(401);
+    const unset = setup({ TELEGRAM_WEBHOOK_SECRET: undefined as unknown as string });
+    expect((await unset.post(msg(1, 42, "Hi"), null)).status).toBe(401);
+    expect(empty.ask.calls).toHaveLength(0);
+    expect(unset.ask.calls).toHaveLength(0);
+  });
+
   test("erlaubter Chat: Frage → ask (telegram-Modus), Antwort per sendMessage an die Chat-ID, Latest gespeichert", async () => {
     const { env, ask, post, sent } = setup();
     const res = await post(msg(1, 42, "Hauptstadt von Peru?"));

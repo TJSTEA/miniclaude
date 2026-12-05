@@ -123,6 +123,16 @@ describe("device endpoints", () => {
     expect(text).toMatch(/^[\x20-\x7e]+$/);
   });
 
+  test("fehlt DEVICE_TOKEN (leer oder nicht gesetzt), lässt auch 'Bearer ' ohne Token niemanden durch", async () => {
+    const empty = setup({ DEVICE_TOKEN: "" });
+    expect((await empty.ask$("q", "Bearer ")).status).toBe(401);
+    expect((await empty.call("/latest", { auth: "Bearer " })).status).toBe(401);
+    const unset = setup({ DEVICE_TOKEN: undefined as unknown as string });
+    expect((await unset.ask$("q", "Bearer ")).status).toBe(401);
+    expect(empty.ask.calls).toHaveLength(0);
+    expect(unset.ask.calls).toHaveLength(0);
+  });
+
   test("unbekannte Route → 404", async () => {
     const { call } = setup();
     expect((await call("/nirgendwo")).status).toBe(404);

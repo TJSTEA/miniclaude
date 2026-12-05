@@ -20,7 +20,9 @@ const json = (data: unknown, status = 200) =>
 // Sanitize first, then clip: umlauts expand ("ä" -> "ae"), so clipping first could exceed the limit.
 const forDevice = (text: string) => clip(toDeviceText(text), DEVICE_TEXT_MAX);
 
+// A missing or empty configured secret must never authorize anyone (fail closed).
 function deviceAuthorized(req: Request, env: Env): boolean {
+  if (!env.DEVICE_TOKEN) return false;
   const header = req.headers.get("authorization") ?? "";
   return header.startsWith("Bearer ") && safeEqual(header.slice(7), env.DEVICE_TOKEN);
 }
@@ -68,7 +70,9 @@ async function handleLatest(req: Request, env: Env): Promise<Response> {
 
 async function handleTelegramRoute(req: Request, env: Env, ctx: Ctx, deps: Deps): Promise<Response> {
   const secret = req.headers.get("x-telegram-bot-api-secret-token") ?? "";
-  if (!safeEqual(secret, env.TELEGRAM_WEBHOOK_SECRET)) return json({ error: "unauthorized" }, 401);
+  if (!env.TELEGRAM_WEBHOOK_SECRET || !safeEqual(secret, env.TELEGRAM_WEBHOOK_SECRET)) {
+    return json({ error: "unauthorized" }, 401);
+  }
   let update: unknown;
   try {
     update = await req.json();
