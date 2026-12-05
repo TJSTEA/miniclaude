@@ -49,6 +49,13 @@ class Ui {
   int quickSel_;
   int quickTop_;
   std::vector<std::string> history_;  // newest first, at most 5, no duplicates
+  bool passwordMode_;                 // editor asks for a WLAN password instead of a question
+  std::string passwordSsid_;          // original SSID bytes the password is for
+
+  // WLAN list
+  std::vector<WifiEntry> wifiEntries_;
+  int wifiSel_;
+  int wifiTop_;
 
   void render();
   void showMenu();
@@ -61,10 +68,16 @@ class Ui {
   void onKeyAnswer(Key key);
   void onKeyEditor(Key key);
   void onKeyQuick(Key key);
+  void onKeyWifi(Key key);
   void openInbox();
   void openEditor(const std::string& initialText);
   void openQuick();
   void sendQuestion(const std::string& question);
+  void openWifi();
+  void openPasswordEditor(const std::string& ssid);
+  void connectWithPassword();
+  void showConnectResult(bool ok, const std::string& ssid);
+  void forgetSelected();
 };
 
 }  // namespace mc

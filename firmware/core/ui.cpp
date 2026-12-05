@@ -70,7 +70,10 @@ Ui::Ui(RelayClient& relay, Display& display, StatusProvider& status, WifiService
       menuSel_(0),
       answerTop_(0),
       quickSel_(0),
-      quickTop_(0) {}
+      quickTop_(0),
+      passwordMode_(false),
+      wifiSel_(0),
+      wifiTop_(0) {}
 
 void Ui::start() {
   showMenu();
@@ -114,8 +117,78 @@ void Ui::openInbox() {
 }
 
 void Ui::openEditor(const std::string& initialText) {
+  passwordMode_ = false;
   editor_.reset(initialText, MAX_QUESTION);
   screen_ = Screen::Editor;
+}
+
+void Ui::openPasswordEditor(const std::string& ssid) {
+  passwordMode_ = true;
+  passwordSsid_ = ssid;
+  editor_.reset("", WIFI_PASSWORD_MAX);
+  screen_ = Screen::Editor;
+}
+
+void Ui::openWifi() {
+  showBusy("Suche Netze...");
+  wifiEntries_ = sortForDisplay(wifi_.scan(), wifi_.saved());
+  if (wifiEntries_.empty()) {
+    showMessage("Keine Netze gefunden. Hotspot an? Nur 2,4 GHz.");
+    return;
+  }
+  wifiSel_ = 0;
+  wifiTop_ = 0;
+  screen_ = Screen::Wifi;
+}
+
+void Ui::showConnectResult(bool ok, const std::string& ssid) {
+  if (ok) showMessage("Verbunden mit " + displaySsid(ssid) + ".");
+  else showMessage("Verbindung fehlgeschlagen. Passwort pruefen.");
+}
+
+void Ui::connectWithPassword() {
+  showBusy("Verbinde...");
+  if (!wifi_.connect(passwordSsid_, editor_.text())) {
+    showConnectResult(false, passwordSsid_);
+    return;
+  }
+  if (wifi_.save(passwordSsid_, editor_.text())) showConnectResult(true, passwordSsid_);
+  else showMessage("Verbunden. Nicht gespeichert (Speicher voll).");
+}
+
+void Ui::forgetSelected() {
+  const WifiEntry& e = wifiEntries_[static_cast<size_t>(wifiSel_)];
+  if (!e.saved) return;
+  std::vector<SavedNetwork> own = wifi_.saved();
+  for (size_t i = 0; i < own.size(); i++)
+    if (own[i].ssid == e.net.ssid && own[i].builtin) {
+      showMessage("Fest eingetragen (secrets.h), nicht loeschbar.");
+      return;
+    }
+  if (wifi_.forget(e.net.ssid)) showMessage(displaySsid(e.net.ssid) + " vergessen.");
+  else showMessage("Konnte nicht vergessen werden.");
+}
+
+void Ui::onKeyWifi(Key key) {
+  int total = static_cast<int>(wifiEntries_.size());
+  if (key == Key::Up) wifiSel_ = (wifiSel_ + total - 1) % total;
+  if (key == Key::Down) wifiSel_ = (wifiSel_ + 1) % total;
+  if (wifiSel_ < wifiTop_) wifiTop_ = wifiSel_;
+  if (wifiSel_ >= wifiTop_ + kBodyRows) wifiTop_ = wifiSel_ - kBodyRows + 1;
+  if (key == Key::Back) showMenu();
+  if (key == Key::Left) forgetSelected();
+  if (key != Key::Ok) return;
+  const WifiEntry& e = wifiEntries_[static_cast<size_t>(wifiSel_)];
+  std::string ssid = e.net.ssid;
+  if (e.saved) {
+    showBusy("Verbinde...");
+    showConnectResult(wifi_.connectSaved(ssid), ssid);
+  } else if (!e.net.secured) {
+    showBusy("Verbinde...");
+    showConnectResult(wifi_.connect(ssid, ""), ssid);
+  } else {
+    openPasswordEditor(ssid);
+  }
 }
 
 void Ui::openQuick() {
@@ -143,6 +216,7 @@ void Ui::onKey(Key key) {
     case Screen::Answer: onKeyAnswer(key); break;
     case Screen::Editor: onKeyEditor(key); break;
     case Screen::Quick: onKeyQuick(key); break;
+    case Screen::Wifi: onKeyWifi(key); break;
     case Screen::Message:
     case Screen::Status:
       if (key == Key::Back || (screen_ == Screen::Message && key == Key::Ok)) showMenu();
@@ -161,7 +235,8 @@ void Ui::onKeyMenu(Key key) {
     case MenuQuick: openQuick(); break;
     case MenuInbox: openInbox(); break;
     case MenuStatus: screen_ = Screen::Status; break;
-    default: break;  // WLAN follows in a later task
+    case MenuWifi: openWifi(); break;
+    default: break;
   }
 }
 
@@ -183,7 +258,11 @@ void Ui::onKeyEditor(Key key) {
       if (!editor_.backspace()) showMenu();
       break;
     case Key::Ok:
-      if (!trim(editor_.text()).empty()) sendQuestion(editor_.text());
+      if (passwordMode_) {
+        if (editor_.text().size() >= WIFI_PASSWORD_MIN) connectWithPassword();
+      } else if (!trim(editor_.text()).empty()) {
+        sendQuestion(editor_.text());
+      }
       break;
   }
 }
@@ -228,7 +307,7 @@ void Ui::render() {
       break;
     }
     case Screen::Editor: {
-      display_.print(0, 0, fullRow("Frage", num(static_cast<int>(editor_.text().size())) + "/" + num(static_cast<int>(editor_.maxLen()))), true);
+      display_.print(0, 0, fullRow(passwordMode_ ? "Passwort" : "Frage", num(static_cast<int>(editor_.text().size())) + "/" + num(static_cast<int>(editor_.maxLen()))), true);
       std::vector<std::string> lines = wrapText(editor_.text());
       size_t first = lines.size() > 5 ? lines.size() - 5 : 0;
       for (size_t i = first; i < lines.size(); i++) display_.print(0, 1 + static_cast<int>(i - first), lines[i]);
@@ -248,6 +327,21 @@ void Ui::render() {
         std::string row = clipText(std::string(sel ? "> " : "  ") + label, COLS);
         display_.print(0, 1 + i, sel ? fullRow(row) : row, sel);
       }
+      break;
+    }
+    case Screen::Wifi: {
+      std::string now = wifi_.connected() ? clipText(displaySsid(wifi_.currentSsid()), 15) : "getrennt";
+      display_.print(0, 0, fullRow("WLAN", now), true);
+      int total = static_cast<int>(wifiEntries_.size());
+      for (int i = 0; i < kBodyRows && wifiTop_ + i < total; i++) {
+        int idx = wifiTop_ + i;
+        const WifiEntry& e = wifiEntries_[static_cast<size_t>(idx)];
+        bool sel = idx == wifiSel_;
+        char marker = e.saved ? '*' : (e.net.secured ? ' ' : '-');
+        std::string row = std::string(sel ? "> " : "  ") + marker + clipText(displaySsid(e.net.ssid), 18);
+        display_.print(0, 1 + i, sel ? fullRow(row) : row, sel);
+      }
+      display_.print(0, 7, "OK:verb. <:vergessen");
       break;
     }
     case Screen::Message:
