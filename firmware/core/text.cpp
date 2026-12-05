@@ -50,4 +50,20 @@ std::string clipText(const std::string& s, int cols) {
   return s.size() <= n ? s : s.substr(0, n);
 }
 
+std::string asciiSafe(const std::string& s) {
+  std::string out;
+  for (size_t i = 0; i < s.size(); i++) {
+    unsigned char c = static_cast<unsigned char>(s[i]);
+    if (c >= 0x20 && c <= 0x7e) {
+      out += static_cast<char>(c);
+      continue;
+    }
+    out += '?';
+    if (c >= 0xC0) {  // lead byte: swallow its continuation bytes
+      while (i + 1 < s.size() && (static_cast<unsigned char>(s[i + 1]) & 0xC0) == 0x80) i++;
+    }
+  }
+  return out;
+}
+
 }  // namespace mc

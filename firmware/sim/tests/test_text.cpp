@@ -44,3 +44,10 @@ TEST(clip_cuts_and_keeps_short) {
   CHECK_EQ(clipText("abcdef", 4), std::string("abcd"));
   CHECK_EQ(clipText("ab", 4), std::string("ab"));
 }
+
+TEST(ascii_safe_replaces_non_ascii_per_character) {
+  CHECK_EQ(mc::asciiSafe("Heim"), std::string("Heim"));
+  CHECK_EQ(mc::asciiSafe("\xC3\xA4"), std::string("?"));
+  CHECK_EQ(mc::asciiSafe("Tom\xE2\x80\x99s iPhone"), std::string("Tom?s iPhone"));
+  CHECK_EQ(mc::asciiSafe("\x01x"), std::string("?x"));
+}

@@ -15,4 +15,7 @@ std::vector<std::string> wrapText(const std::string& text, int cols = COLS);
 // Truncate to at most `cols` characters.
 std::string clipText(const std::string& s, int cols);
 
+// Replaces every non-ASCII UTF-8 character (and control character) with one '?'.
+std::string asciiSafe(const std::string& s);
+
 }  // namespace mc
