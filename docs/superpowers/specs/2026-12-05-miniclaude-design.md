@@ -61,8 +61,12 @@ Hauptmenü (Skizze, 128×64, ~5 Zeilen × 21 Zeichen):
  > Frage tippen
    Schnellfragen
    Inbox (Handy)
-   Einstellungen
+   WLAN
+   Status
 ```
+
+(Stand Firmware: "Einstellungen" wurde zu **WLAN** (Netz wählen, Hotspot) und **Status**
+(nur Anzeige), siehe `2026-12-05-firmware-design.md`.)
 
 - **Schnellfragen:** feste Prompts ("Übersetze ins Englische…", "Erkläre in 2
   Sätzen…", "Wie viel ist…") plus zuletzt gestellte Fragen zum Wiederholen.
