@@ -14,3 +14,8 @@ export const DEFAULT_DAILY_LIMIT = 200;
 export const DEVICE_MAX_QUESTION = 300;
 export const TELEGRAM_MAX_QUESTION = 2000;
 export const DEVICE_TEXT_MAX = 400;
+
+export function dailyLimit(env: Env): number {
+  const n = Number(env.DAILY_LIMIT);
+  return Number.isInteger(n) && n > 0 ? n : DEFAULT_DAILY_LIMIT;
+}

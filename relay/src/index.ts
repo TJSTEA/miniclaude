@@ -1,6 +1,7 @@
-import { DEFAULT_DAILY_LIMIT, DEVICE_MAX_QUESTION, DEVICE_TEXT_MAX, type Env } from "./config";
+import { dailyLimit, DEVICE_MAX_QUESTION, DEVICE_TEXT_MAX, type Env } from "./config";
 import { LlmUnavailableError, makeAsk, type Ask } from "./llm";
 import { getLatest, saveLatest, takeDailySlot } from "./store";
+import { handleTelegramUpdate } from "./telegram";
 import { clip, safeEqual, toDeviceText } from "./text";
 
 export interface Deps {
@@ -18,11 +19,6 @@ const json = (data: unknown, status = 200) =>
 
 // Sanitize first, then clip: umlauts expand ("ä" -> "ae"), so clipping first could exceed the limit.
 const forDevice = (text: string) => clip(toDeviceText(text), DEVICE_TEXT_MAX);
-
-function dailyLimit(env: Env): number {
-  const n = Number(env.DAILY_LIMIT);
-  return Number.isInteger(n) && n > 0 ? n : DEFAULT_DAILY_LIMIT;
-}
 
 function deviceAuthorized(req: Request, env: Env): boolean {
   const header = req.headers.get("authorization") ?? "";
@@ -70,11 +66,30 @@ async function handleLatest(req: Request, env: Env): Promise<Response> {
   return json({ id: latest.id, source: latest.source, text: forDevice(latest.text) });
 }
 
-export async function handle(req: Request, env: Env, _ctx: Ctx, deps: Deps): Promise<Response> {
+async function handleTelegramRoute(req: Request, env: Env, ctx: Ctx, deps: Deps): Promise<Response> {
+  const secret = req.headers.get("x-telegram-bot-api-secret-token") ?? "";
+  if (!safeEqual(secret, env.TELEGRAM_WEBHOOK_SECRET)) return json({ error: "unauthorized" }, 401);
+  let update: unknown;
+  try {
+    update = await req.json();
+  } catch {
+    return json({ error: "bad_request" }, 400);
+  }
+  // Answer Telegram immediately; the slow model call runs after the response.
+  ctx.waitUntil(
+    handleTelegramUpdate(update, env, deps).catch((err) => {
+      console.error("telegram update failed", err instanceof Error ? err.name : "unknown");
+    }),
+  );
+  return new Response("ok");
+}
+
+export async function handle(req: Request, env: Env, ctx: Ctx, deps: Deps): Promise<Response> {
   const { pathname } = new URL(req.url);
   if (req.method === "GET" && pathname === "/health") return new Response("ok");
   if (req.method === "POST" && pathname === "/ask") return handleAsk(req, env, deps);
   if (req.method === "GET" && pathname === "/latest") return handleLatest(req, env);
+  if (req.method === "POST" && pathname === "/telegram") return handleTelegramRoute(req, env, ctx, deps);
   return json({ error: "not_found" }, 404);
 }
 
