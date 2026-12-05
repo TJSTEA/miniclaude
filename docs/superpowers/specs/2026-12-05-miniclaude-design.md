@@ -101,8 +101,8 @@ keine zusätzliche Hardware.
 
 ## Meine Entscheidungen (bitte prüfen)
 
-- Cloudflare Worker als Relay (kostenlos, öffentlich erreichbar). Alternative:
-  kleiner Python-Server, falls du ohnehin einen Rechner/Pi laufen hast.
+- Cloudflare Worker als Relay (kostenlos, öffentlich erreichbar) – **vom Nutzer
+  bestätigt**. "Letzte Antwort" liegt im Cloudflare-KV-Speicher (Gratis-Tarif).
 - Modell Haiku 5.5 (schnell/billig); wechselbar per Konfiguration.
 - Stateless in v1.
 - Firmware mit PlatformIO/Arduino-Framework und U8g2 für das OLED.
