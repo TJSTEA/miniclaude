@@ -138,3 +138,34 @@ describe("makeAsk", () => {
     expect(f2.calls[0].url).toContain("/models/gemini-x:");
   });
 });
+
+describe("askGemini mit Bild", () => {
+  const image = { mimeType: "image/jpeg", base64: "QUJD" };
+
+  test("mit Bild: contents[0].parts = [{inlineData:{mimeType,data}}, {text: Frage}]", async () => {
+    const f = gemini(textReply("Ein Hund."));
+    await askGemini(f, KEY, "gemini-3.1-flash-lite", "Was ist das?", "telegram", image);
+    expect(sentBody(f).contents).toEqual([
+      {
+        role: "user",
+        parts: [{ inlineData: { mimeType: "image/jpeg", data: "QUJD" } }, { text: "Was ist das?" }],
+      },
+    ]);
+  });
+
+  test("ohne Bild: parts bleibt [{text: Frage}]", async () => {
+    const f = gemini(textReply("ok"));
+    await askGemini(f, KEY, "gemini-3.1-flash-lite", "Hallo", "telegram");
+    expect(sentBody(f).contents[0].parts).toEqual([{ text: "Hallo" }]);
+  });
+
+  test("makeAsk reicht das Bild an Gemini durch", async () => {
+    const f = gemini(textReply("ok"));
+    await makeAsk(makeEnv(), f)("Was ist das?", "telegram", image);
+    expect(sentBody(f).contents[0].parts[0]).toEqual({ inlineData: { mimeType: "image/jpeg", data: "QUJD" } });
+  });
+
+  test("SYSTEM_TELEGRAM verweist auf ein beigefügtes Bild", () => {
+    expect(SYSTEM_TELEGRAM).toContain("Bild");
+  });
+});

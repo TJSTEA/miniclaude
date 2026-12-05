@@ -1,4 +1,5 @@
 import type { Env } from "../src/config";
+import type { Ask, ImageInput, Mode } from "../src/llm";
 
 export class FakeKV {
   data = new Map<string, string>();
@@ -35,12 +36,12 @@ export function fakeFetch(
 }
 
 export function fakeAsk(reply: string | Error) {
-  const calls: { question: string; mode: "device" | "telegram" }[] = [];
-  const fn = (async (question: string, mode: "device" | "telegram") => {
-    calls.push({ question, mode });
+  const calls: { question: string; mode: Mode; image?: ImageInput }[] = [];
+  const fn = (async (question: string, mode: Mode, image?: ImageInput) => {
+    calls.push({ question, mode, image });
     if (reply instanceof Error) throw reply;
     return reply;
-  }) as ((q: string, m: "device" | "telegram") => Promise<string>) & { calls: typeof calls };
+  }) as Ask & { calls: typeof calls };
   fn.calls = calls;
   return fn;
 }

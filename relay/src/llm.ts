@@ -1,7 +1,11 @@
 import { DEFAULT_MODEL, type Env } from "./config";
 
 export type Mode = "device" | "telegram";
-export type Ask = (question: string, mode: Mode) => Promise<string>;
+export interface ImageInput {
+  mimeType: string;
+  base64: string;
+}
+export type Ask = (question: string, mode: Mode, image?: ImageInput) => Promise<string>;
 
 export class LlmUnavailableError extends Error {
   constructor(readonly rateLimited: boolean) {
@@ -18,7 +22,7 @@ export const SYSTEM_DEVICE =
 
 export const SYSTEM_TELEGRAM =
   "Du bist ein hilfreicher Alltags-Assistent. Antworte in der Sprache der Frage, knapp und korrekt, " +
-  "höchstens etwa 800 Zeichen. Schreibe Klartext ohne Markdown-Formatierung.";
+  "höchstens etwa 800 Zeichen. Schreibe Klartext ohne Markdown-Formatierung. Ist ein Bild beigefügt, beziehe dich darauf.";
 
 const MAX_OUTPUT_TOKENS = 1024;
 
@@ -36,6 +40,7 @@ export async function askGemini(
   model: string,
   question: string,
   mode: Mode,
+  image?: ImageInput,
 ): Promise<string> {
   const generationConfig: Record<string, unknown> = { maxOutputTokens: MAX_OUTPUT_TOKENS };
   if (model.startsWith("gemini-3")) generationConfig.thinkingConfig = { thinkingLevel: "MINIMAL" };
@@ -47,7 +52,14 @@ export async function askGemini(
       headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: mode === "device" ? SYSTEM_DEVICE : SYSTEM_TELEGRAM }] },
-        contents: [{ role: "user", parts: [{ text: question }] }],
+        contents: [
+          {
+            role: "user",
+            parts: image
+              ? [{ inlineData: { mimeType: image.mimeType, data: image.base64 } }, { text: question }]
+              : [{ text: question }],
+          },
+        ],
         generationConfig,
       }),
     });
@@ -75,5 +87,5 @@ export async function askGemini(
 
 export function makeAsk(env: Env, f: typeof fetch): Ask {
   const model = env.MODEL ?? DEFAULT_MODEL;
-  return (question, mode) => askGemini(f, env.GEMINI_API_KEY, model, question, mode);
+  return (question, mode, image) => askGemini(f, env.GEMINI_API_KEY, model, question, mode, image);
 }

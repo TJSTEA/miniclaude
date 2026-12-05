@@ -14,6 +14,8 @@ export const DEFAULT_DAILY_LIMIT = 200;
 export const DEVICE_MAX_QUESTION = 300;
 export const TELEGRAM_MAX_QUESTION = 2000;
 export const DEVICE_TEXT_MAX = 400;
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+export const DEFAULT_IMAGE_QUESTION = "Beschreibe kurz, was auf dem Bild zu sehen ist.";
 
 export function dailyLimit(env: Env): number {
   const n = Number(env.DAILY_LIMIT);
