@@ -43,3 +43,92 @@ inline mc::HttpResponse httpResponse(int status, const std::string& body) {
   r.body = body;
   return r;
 }
+
+#include <map>
+
+#include "wifi.h"
+
+struct FakeWifi : mc::WifiService {
+  std::vector<mc::WifiNetwork> networks;        // what scan() returns
+  std::map<std::string, std::string> passwords;  // right password per SSID (missing or "" = open)
+  std::vector<mc::SavedNetwork> savedList;
+  std::map<std::string, std::string> savedPasswords;
+  std::vector<std::string> calls;
+  bool isConnected;
+  std::string ssidNow;
+
+  FakeWifi() : isConnected(true), ssidNow("HeimWLAN") {}
+
+  std::vector<mc::WifiNetwork> scan() override {
+    calls.push_back("scan");
+    return networks;
+  }
+  bool connect(const std::string& ssid, const std::string& password) override {
+    calls.push_back("connect:" + ssid + ":" + password);
+    return tryConnect(ssid, password);
+  }
+  bool connectSaved(const std::string& ssid) override {
+    calls.push_back("connectSaved:" + ssid);
+    return tryConnect(ssid, savedPasswords[ssid]);
+  }
+  bool connected() const override { return isConnected; }
+  std::string currentSsid() const override { return isConnected ? ssidNow : ""; }
+  std::vector<mc::SavedNetwork> saved() const override { return savedList; }
+  bool save(const std::string& ssid, const std::string& password) override {
+    calls.push_back("save:" + ssid);
+    size_t own = 0;
+    for (size_t i = 0; i < savedList.size(); i++) {
+      if (savedList[i].ssid == ssid && !savedList[i].builtin) {
+        savedPasswords[ssid] = password;
+        return true;
+      }
+      if (!savedList[i].builtin) own++;
+    }
+    if (own >= mc::WIFI_MAX_SAVED) return false;
+    mc::SavedNetwork n;
+    n.ssid = ssid;
+    n.builtin = false;
+    savedList.push_back(n);
+    savedPasswords[ssid] = password;
+    return true;
+  }
+  bool forget(const std::string& ssid) override {
+    calls.push_back("forget:" + ssid);
+    for (size_t i = 0; i < savedList.size(); i++) {
+      if (savedList[i].ssid != ssid) continue;
+      if (savedList[i].builtin) return false;
+      savedList.erase(savedList.begin() + static_cast<std::ptrdiff_t>(i));
+      savedPasswords.erase(ssid);
+      return true;
+    }
+    return false;
+  }
+
+ private:
+  bool tryConnect(const std::string& ssid, const std::string& password) {
+    bool visible = false;
+    for (size_t i = 0; i < networks.size(); i++)
+      if (networks[i].ssid == ssid) visible = true;
+    std::map<std::string, std::string>::const_iterator it = passwords.find(ssid);
+    std::string expected = it == passwords.end() ? "" : it->second;
+    if (!visible || expected != password) return false;
+    isConnected = true;
+    ssidNow = ssid;
+    return true;
+  }
+};
+
+inline mc::WifiNetwork net(const std::string& ssid, int rssi, bool secured = true) {
+  mc::WifiNetwork n;
+  n.ssid = ssid;
+  n.rssi = rssi;
+  n.secured = secured;
+  return n;
+}
+
+inline mc::SavedNetwork savedNet(const std::string& ssid, bool builtin = false) {
+  mc::SavedNetwork s;
+  s.ssid = ssid;
+  s.builtin = builtin;
+  return s;
+}
