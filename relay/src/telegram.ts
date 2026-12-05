@@ -95,13 +95,15 @@ export async function handleTelegramUpdate(update: unknown, env: Env, deps: Deps
   const parsed = parseUpdate(update);
   if (!parsed) return;
   const { updateId, chatId, kind, text } = parsed;
-  if (!(await markSeen(env.STORE, `tg:${updateId}`))) return;
 
   const reply = (t: string) => sendMessage(deps.fetch, env.TELEGRAM_BOT_TOKEN, chatId, t);
   const command = kind === "text" ? text.match(/^\/(\w+)/)?.[1] : undefined;
 
+  // Anyone can message a public bot. Strangers must not cause KV writes (free tier: 1000 writes/day),
+  // so everything that touches KV comes after the allow-list check. /id is stateless, hence harmless.
   if (command === "id") return reply(`Deine Chat-ID: ${chatId}`);
   if (chatId !== env.TELEGRAM_ALLOWED_CHAT_ID) return;
+  if (!(await markSeen(env.STORE, `tg:${updateId}`))) return;
   if (command === "start") return reply("Hallo! Schick mir einfach eine Frage, ich antworte kurz.");
   if (kind === "other") return reply("Das verstehe ich noch nicht, schick mir Text oder ein Foto.");
   if (kind === "image-document") return reply("Schick das Bild bitte als Foto, nicht als Datei.");

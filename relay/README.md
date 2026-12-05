@@ -143,6 +143,14 @@ Schick deinem Bot ein **Foto** (nicht als Datei, also nicht "Als Dokument senden
 
 Nach einer Änderung am Code veröffentlichst du die neue Version wieder mit `npm run deploy` (die Secrets bleiben erhalten).
 
+## Sicherheit
+
+- **Chat-ID:** Setze `TELEGRAM_ALLOWED_CHAT_ID` auf die ID deines **privaten** Chats mit dem Bot. Bei einer Gruppen-ID dürfte jedes Gruppenmitglied Fragen stellen und dein Limit verbrauchen.
+- **Geheimnisse:** Alle Werte liegen nur als Cloudflare-Secrets, nie im Code oder in Dateien. Das Repository ist öffentlich, trage deshalb nichts davon in `wrangler.jsonc` ein. Die KV-`id` ist kein Geheimnis.
+- **Verdacht auf Leck:** Bot-Token über `/revoke` bei @BotFather erneuern, Gemini-Key in AI Studio löschen und neu anlegen, `DEVICE_TOKEN` und `TELEGRAM_WEBHOOK_SECRET` mit `openssl rand -hex 24` neu setzen (danach Schritt 5 wiederholen). Anschließend `npm run deploy`.
+- **Shell-Verlauf:** Befehle mit eingesetzten Tokens (`curl` in Schritt 5 und 7) landen im Verlauf deines Terminals. Mit `history -c` oder einem Leerzeichen vor dem Befehl (je nach Shell) vermeidest du das.
+- **Gespeichert** wird nur die letzte Frage samt Antwort (KV bei Cloudflare). Fotos werden nicht gespeichert, nur an Gemini weitergereicht.
+
 ## Fehlersuche
 
 | Problem | Ursache und Lösung |

@@ -133,6 +133,15 @@ describe("telegram webhook", () => {
     expect(sent()).toHaveLength(0);
   });
 
+  test("fremde Chats schreiben nichts in den KV-Speicher (sonst könnte jeder das Gratis-Schreiblimit aufbrauchen)", async () => {
+    const { env, post } = setup();
+    await post(msg(1, 999, "Hallo?"));
+    await post(photoMsg(2, 999, "Was ist das?"));
+    await post(msg(3, 999, "/id"));
+    await post(msg(4, 999, "/start"));
+    expect((env.STORE as unknown as { puts: unknown[] }).puts).toHaveLength(0);
+  });
+
   test("/id aus fremdem Chat antwortet mit 'Deine Chat-ID: <id>' und ruft ask nicht auf", async () => {
     const { ask, post, sent } = setup();
     await post(msg(1, 999, "/id"));
