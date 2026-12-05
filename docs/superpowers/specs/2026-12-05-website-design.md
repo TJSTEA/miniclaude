@@ -1,6 +1,6 @@
 # Projekt-Website (Design)
 
-Stand: 2026-12-05 · Status: Entwurf, wartet auf Freigabe · Ergänzung zu `2026-12-05-miniclaude-design.md` und `2026-12-05-firmware-design.md`
+Stand: 2026-12-05 · Status: Entwurf, wartet auf Freigabe (Gestaltung, Optimierung, Sicherheit nach Nutzer-Feedback ergänzt) · Ergänzung zu `2026-12-05-miniclaude-design.md` und `2026-12-05-firmware-design.md`
 
 ## Absicht und Warum
 Der Nutzer will eine Website zum MiniClaude-Projekt auf GitHub Pages: **für sich allein**, aber **überall aufrufbar**, ohne sich mit Dateien herumzuschlagen. Zwei Reiter: eine **Anleitung** zum Nachschlagen beim Bauen und ein **3D-Modell** des fertigen Geräts im Pixel-/Voxel-Stil, das man **bedienen** kann (Weg B, vom Nutzer gewählt: "es soll gut ausgearbeitet sein"). Daraus folgt: Die Seite wird vor allem am **Handy** neben dem Lötkolben benutzt.
@@ -83,16 +83,48 @@ Deutsch, knapp, mit Kopier-Knöpfen an jedem Befehl. Kapitel:
 - **Installierbar und offline** (Web-App-Manifest + Service Worker): auf dem Handy "Zum Home-Bildschirm", danach auch ohne Netz in der Werkstatt lesbar. *(Entscheidung des Bauenden, passt zu "überall aufrufbar".)*
 - **Einmaliger Schritt für den Nutzer:** *Settings → Pages → Source: GitHub Actions* (kann von hier nicht gesetzt werden). Adresse danach: `https://tjstea.github.io/miniclaude/`.
 
-### Gestaltung
-- Mit dem `frontend-design`-Skill: eigenständiger Look passend zum Gerät (dunkel, OLED-Blau als Akzent, Pixel-Schrift nur für Überschriften/Display-Anmutungen, gut lesbare Systemschrift für Text).
+### Gestaltung (Vorgaben des Nutzers)
+- **Clean, Dark Mode als Standard, umschaltbar auf Light Mode.** Ein Schalter oben rechts; ohne gespeicherte Wahl gilt die Systemeinstellung, die Wahl wird lokal im Browser gemerkt (`localStorage`, kein Cookie).
+- **Farben je nach Verwendungsbereich:**
+
+  | Bereich | Dark Mode | Light Mode |
+  |---|---|---|
+  | Fließtext, Tabellen | Weiß (leicht gedämpft) | Dunkelgrau |
+  | Überschriften-Akzent, aktiver Reiter, Haupt-Knöpfe, Links | Orange | Orange (dunkler, für Kontrast) |
+  | **Achtung**-Kästen (Akku, Polung, Geheimnisse) | Orange | Orange |
+  | Befehle/Code, Kopier-Knopf, Tipps, Erfolg ("OK", "Verbunden") | Grün | Grün (dunkler, für Kontrast) |
+  | Hintergrund, Flächen | sehr dunkles Grau, Karten etwas heller | fast Weiß, Karten weiß |
+
+  Alle Kombinationen erfüllen WCAG AA (Kontrast ≥ 4,5:1 für Text); das wird mit einem Skript geprüft.
+- **Animationen**, dezent: weiches Umblenden zwischen Reitern und Themes, Kapitel blenden beim Scrollen ein, Knopfdruck-Feedback, "Kopiert"-Bestätigung, 3D-Gerät dreht sich im Leerlauf langsam und Tasten fahren beim Drücken ein. `prefers-reduced-motion` schaltet alles Nicht-Nötige ab.
+- Mit dem `frontend-design`-Skill umgesetzt; Pixel-Schrift nur für Logo und Display-Anmutungen, gut lesbare Systemschrift für Text, keine externen Schriften.
 - Mobil zuerst: große Tippflächen, einspaltig, ausklappbares Inhaltsverzeichnis; ab Tablet zweispaltig.
-- Barrierefreiheit: echte Reiter-Semantik (`role=tablist`), Tastaturbedienung, ausreichender Kontrast, Alternativtexte; 3D-Teil mit Textbeschreibung und 2D-Tastenleiste.
-- Kein Tracking, keine externen Schriften/Skripte.
+- Barrierefreiheit: echte Reiter-Semantik (`role=tablist`), Tastaturbedienung, sichtbarer Fokus, Alternativtexte; 3D-Teil mit Textbeschreibung und 2D-Tastenleiste. Geprüft mit dem `design:accessibility-review`-Skill.
+- **Display im 3D-Modell** wie das bestellte Modul (zweifarbiges 0,96"-OLED: obere 16 Pixelzeilen gelb, Rest blau). *(Entscheidung des Bauenden nach dem Warenkorb-Foto; ist das Modul einfarbig, ist es eine Konstante.)*
+
+### Optimierung
+- Die Anleitung lädt nur HTML, CSS, ein kleines Skript und Bilder (Ziel: unter 150 KB beim ersten Aufruf ohne Screenshots).
+- **three.js und das WebAssembly-Modul werden erst geladen, wenn der Reiter "3D-Gerät" geöffnet wird**; Ladeanzeige währenddessen.
+- 3D: ein InstancedMesh pro Material, Neuzeichnen nur bei Bewegung/Änderung (kein Dauer-Rendering im Leerlauf außer der langsamen Drehung, die bei verborgenem Tab pausiert), Pixelverhältnis auf höchstens 2 begrenzt.
+- Bilder mit festen Maßen (kein Springen), `loading="lazy"`.
+- Service Worker: einmal geladen, danach aus dem Cache; Versionsnummer im Cache-Namen, damit Updates ankommen.
+- Geprüft mit Lighthouse (`web-perf`-Skill): Ziel Performance, Accessibility, Best Practices ≥ 90 auf Handy-Profil.
+
+### Sicherheit (falls Fremde die Seite öffnen)
+Die Seite ist statisch, hat keine Formulare, keine Konten und keinen Server-Code; das Wichtigste ist, dass **nichts Schützenswertes darauf steht** und **nichts Fremdes darauf läuft**.
+- **Content-Security-Policy** per `<meta>` (GitHub Pages kann keine eigenen Header setzen): `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`. Keine Inline-Skripte, kein `eval`.
+- `Referrer-Policy: no-referrer` per `<meta>`; Links nach außen mit `rel="noopener noreferrer"`.
+- **Keine Drittanbieter**: kein CDN, keine Schriften, kein Tracking, keine Cookies. three.js liegt im Repo.
+- **Geheimnis-Sperre im Workflow:** vor dem Veröffentlichen sucht ein Skript im fertigen `site/`-Ordner nach Token-Mustern (lange Hex-/Base64-Strings, `bot<zahl>:`, `AIza…`, `workers.dev`-Adressen außer dem Platzhalter, Chat-IDs) und bricht bei Treffern ab.
+- **Workflow abgesichert:** Actions per Commit-Hash angeheftet, minimale Rechte (`contents: read`, `pages: write`, `id-token: write`), nur bei Push auf den Standard-Branch.
+- **Nicht in Suchmaschinen** (`<meta name="robots" content="noindex">` + `robots.txt`): die Seite ist für den Nutzer, nicht zum Gefundenwerden. *(Entscheidung des Bauenden.)* Das ist kein Zugriffsschutz: wer den Link kennt, kann sie lesen.
+- **Grenzen, ehrlich:** Schutz gegen Einbetten in fremde Seiten (`frame-ancestors`/`X-Frame-Options`) geht auf GitHub Pages nicht, weil das nur als Header wirkt; das Risiko ist gering, weil die Seite keine Aktionen auslöst. Ein Passwortschutz ist mit GitHub Pages (öffentliches Repo) nicht möglich.
 
 ## Prüfung
 - Firmware- und Relay-Tests wie bisher; zusätzlich ein Node-Test, der das WASM-Modul lädt, Tasten schickt und Pixel/Zeilen prüft (z. B. Menü → Schnellfragen).
 - Seite lokal mit Playwright/Chromium öffnen: beide Reiter, Handy-Viewport (z. B. iPhone) und Desktop, Screenshots ansehen; im 3D-Reiter Tasten drücken und prüfen, dass sich das Display ändert; keine Konsolenfehler; offline nach erstem Laden.
 - Link-Check der Anleitung (interne Anker, Links ins Repo).
+- Kontrast-Skript für beide Themes, Lighthouse-Lauf, Geheimnis-Sperre lokal einmal mit einem absichtlich eingeschleusten Test-Token auslösen (muss abbrechen).
 
 ## Dem Bauenden überlassen
 Genaue Farben und Typografie, Voxel-Details und Proportionen, Texte der Anleitung im Einzelnen, Aufteilung von JS-Modulen, Kamera-Animationen.
