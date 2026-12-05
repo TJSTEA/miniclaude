@@ -1,6 +1,6 @@
 # Host build of the firmware core: tests, screenshots, interactive simulator.
 CXX ?= g++
-CXXFLAGS = -std=c++11 -Wall -Wextra -Werror -O1 -I../core -I. -Itests
+CXXFLAGS = -std=c++11 -Wall -Wextra -Werror -O1 -I../core -I. -Itests -DFIXTURE_DIR=\"fixtures\"
 
 CORE = $(wildcard ../core/*.cpp)
 HDRS = $(wildcard ../core/*.h) $(wildcard *.h) $(wildcard tests/*.h)
