@@ -6,7 +6,7 @@ rm -rf _site
 cp -r site _site
 rm -rf _site/test
 mkdir -p _site/img/screens _site/wasm
-cp firmware/docs/screens/*.png _site/img/screens/
+node scripts/shrink-screens.mjs firmware/docs/screens _site/img/screens
 if [ -f firmware/web/build/device.mjs ]; then
   cp firmware/web/build/device.mjs firmware/web/build/device.wasm _site/wasm/
 else

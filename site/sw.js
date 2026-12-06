@@ -3,8 +3,8 @@ const CACHE = 'mc-site-v__BUILD_ID__';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/style.css',
-  'js/app.js', 'js/theme.js', 'js/theme-boot.js',
-  'img/icon.svg', 'img/icon-192.png',
+  'js/app.js', 'js/theme.js', 'js/theme-boot.js', 'js/guide.js',
+  'img/icon.svg', 'img/icon-192.png', 'img/wiring.svg', 'img/screens/01-menu.png',
 ];
 
 self.addEventListener('install', (event) => {

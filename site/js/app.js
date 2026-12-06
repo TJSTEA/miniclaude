@@ -1,5 +1,6 @@
 // Page shell: theme toggle, tabs with hash routing, offline support.
 import { applyTheme, initialTheme, saveTheme, storedTheme } from './theme.js';
+import { initCopyButtons, initReveal, initToc } from './guide.js';
 
 const doc = document;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,6 +62,15 @@ doc.querySelector('.tabs').addEventListener('keydown', (e) => {
   location.hash = next;
   e.preventDefault();
 });
+
+// Guide
+const announceEl = doc.getElementById('announce');
+initCopyButtons(doc, (text) => {
+  announceEl.textContent = '';
+  setTimeout(() => { announceEl.textContent = text; }, 50);
+});
+initToc(doc, window);
+initReveal(doc, window);
 
 // Offline: cache the site after the first visit.
 if ('serviceWorker' in navigator) {

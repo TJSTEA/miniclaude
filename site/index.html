@@ -36,9 +36,290 @@
     <section class="panel" id="anleitung" role="tabpanel" aria-labelledby="tab-anleitung" tabindex="-1">
       <!-- guide:start -->
       <div class="guide-hero">
-        <h1>MiniClaude bauen</h1>
-        <p class="lede">Ein Taschengerät mit OLED und sechs Tasten, das deine Fragen über einen eigenen kleinen Server an Gemini schickt.</p>
+        <div class="hero-text">
+          <h1>MiniClaude bauen</h1>
+          <p class="lede">Ein Taschengerät mit OLED und sechs Tasten, das deine Fragen über einen eigenen kleinen Server an Gemini schickt. Hier steht, wie du es baust, Schritt für Schritt.</p>
+          <p class="hero-actions">
+            <a class="btn btn-primary" href="#geraet">Gerät im 3D-Modell ausprobieren</a>
+            <a class="btn btn-ghost" href="#teile">Zur Teileliste</a>
+          </p>
+        </div>
+        <figure class="hero-oled" aria-label="Das Hauptmenü auf dem Display">
+          <div class="bezel"><img src="img/screens/01-menu.png" width="128" height="64" alt="Hauptmenü: Frage tippen, Schnellfragen, Inbox (Handy), WLAN, Status"></div>
+          <figcaption>So sieht das Menü auf dem 0,96"-Display aus (128 × 64 Pixel, oben gelb, unten blau).</figcaption>
+        </figure>
       </div>
+
+      <div class="guide-layout">
+        <details class="toc" id="toc">
+          <summary>Inhalt</summary>
+          <nav aria-label="Kapitel">
+            <ol>
+              <li><a href="#ueberblick">Überblick</a></li>
+              <li><a href="#teile">Teileliste</a></li>
+              <li><a href="#relay">Relay einrichten</a></li>
+              <li><a href="#telegram">Telegram und Fotos</a></li>
+              <li><a href="#verdrahtung">Verdrahtung</a></li>
+              <li><a href="#akku">Akku und Sicherheit</a></li>
+              <li><a href="#firmware">Firmware</a></li>
+              <li><a href="#bedienung">Bedienung</a></li>
+              <li><a href="#hotspot">Unterwegs mit dem Hotspot</a></li>
+              <li><a href="#fehlersuche">Fehlersuche</a></li>
+              <li><a href="#stand">Ehrlicher Stand</a></li>
+            </ol>
+          </nav>
+        </details>
+
+        <div class="chapters">
+          <section class="chapter" id="ueberblick" aria-labelledby="h-ueberblick">
+            <h2 id="h-ueberblick"><span class="num" aria-hidden="true">1</span>Überblick</h2>
+            <p>MiniClaude ist ein kleines Gerät für die Hosentasche: ein ESP32-C3, ein Display mit 21 × 8 Zeichen und sechs Tasten. Du stellst eine Frage, ein eigener Server (das <strong>Relay</strong>) gibt sie an Gemini weiter, und die Antwort erscheint auf dem Display.</p>
+            <ol class="flow" aria-label="Weg einer Frage">
+              <li>Gerät oder Telegram</li>
+              <li>Relay (Cloudflare Worker)</li>
+              <li>Gemini</li>
+            </ol>
+            <p>Es gibt zwei Wege, eine Frage zu stellen:</p>
+            <ul>
+              <li><strong>Am Gerät tippen.</strong> Das geht mit sechs Tasten, ist aber bewusst langsam. Schnellfragen und ein Verlauf helfen.</li>
+              <li><strong>Übers Handy.</strong> Du schreibst dem Telegram-Bot, und am Gerät holst du die Antwort unter <em>Inbox (Handy)</em> ab. Für längere Fragen und Fotos ist das der bequeme Weg.</li>
+            </ul>
+            <p>Der Gemini-Schlüssel liegt nur bei Cloudflare, nie im Gerät oder im Code. Die ausführlichen Anleitungen im Repository bleiben die Quelle der Wahrheit: <a href="https://github.com/TJSTEA/miniclaude/blob/claude/eloquent-ramanujan-ot1wmk/relay/README.md" rel="noopener noreferrer">Relay-README</a> und <a href="https://github.com/TJSTEA/miniclaude/blob/claude/eloquent-ramanujan-ot1wmk/firmware/README.md" rel="noopener noreferrer">Firmware-README</a>.</p>
+          </section>
+
+          <section class="chapter" id="teile" aria-labelledby="h-teile">
+            <h2 id="h-teile"><span class="num" aria-hidden="true">2</span>Teileliste</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Teil</th><th scope="col">Wofür</th></tr></thead>
+                <tbody>
+                  <tr><td>ESP32-C3 SuperMini</td><td>Das Gehirn: WLAN, HTTPS, Tasten und Display</td></tr>
+                  <tr><td>0,96"-OLED, I2C, 128 × 64 (SSD1306)</td><td>Anzeige; zweifarbige Module sind oben gelb, unten blau</td></tr>
+                  <tr><td>6 Taster (6 × 6 mm)</td><td>Hoch, Runter, Links, Rechts, OK, Zurück</td></tr>
+                  <tr><td>LiPo-Akku 3,7 V, z. B. 1100 mAh</td><td>Strom für unterwegs</td></tr>
+                  <tr><td>TP4056-Lademodul mit USB-C und Schutzschaltung</td><td>Lädt den Akku und schützt ihn vor Tiefentladung; erkennbar an vier Lötpunkten B+, B−, OUT+, OUT−</td></tr>
+                  <tr><td>Steckbrett und Jumperkabel</td><td>Erst alles stecken und testen, dann löten</td></tr>
+                  <tr><td>Optional: Schiebeschalter</td><td>Ein/Aus in der OUT+-Leitung</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Werkzeug: Lötkolben mit Ablage, Multimeter, Seitenschneider, Abisolierzange, Schrumpfschlauch und eine hitzefeste Unterlage.</p>
+          </section>
+
+          <section class="chapter" id="relay" aria-labelledby="h-relay">
+            <h2 id="h-relay"><span class="num" aria-hidden="true">3</span>Relay einrichten</h2>
+            <p>Das Relay ist ein Cloudflare Worker. Du brauchst Node.js, ein kostenloses Cloudflare-Konto, ein Telegram-Bot-Token von <code>@BotFather</code> und einen Gemini-API-Key aus <a href="https://aistudio.google.com" rel="noopener noreferrer">Google AI Studio</a>. Alle Befehle laufen im Terminal.</p>
+            <aside class="callout warn" aria-label="Achtung">
+              <p class="callout-title">Datenschutz im Free Tier</p>
+              <p>Im kostenlosen Gemini-Tarif darf Google deine Eingaben zur Produktverbesserung nutzen. Stell keine privaten Fragen und schick keine privaten Fotos.</p>
+            </aside>
+            <h3>Projekt holen und testen</h3>
+            <pre><code>git clone -b claude/eloquent-ramanujan-ot1wmk https://github.com/TJSTEA/miniclaude.git</code></pre>
+            <pre><code>cd miniclaude/relay &amp;&amp; npm install</code></pre>
+            <pre><code>npm test</code></pre>
+            <h3>Anmelden und Speicher anlegen</h3>
+            <pre><code>npx wrangler login</code></pre>
+            <pre><code>npx wrangler kv namespace create STORE</code></pre>
+            <p>Die ausgegebene <code>id</code> trägst du in <code>wrangler.jsonc</code> bei <code>REPLACE_WITH_KV_ID</code> ein. Sie ist kein Geheimnis.</p>
+            <h3>Geheimnisse setzen</h3>
+            <p>Jeder Befehl fragt nach dem Wert; beim Einfügen siehst du ihn nicht.</p>
+            <pre><code>npx wrangler secret put GEMINI_API_KEY</code></pre>
+            <pre><code>npx wrangler secret put TELEGRAM_BOT_TOKEN</code></pre>
+            <p>Für Gerät und Webhook erzeugst du Zufallswerte, je einmal:</p>
+            <pre><code>openssl rand -hex 24</code></pre>
+            <pre><code>npx wrangler secret put DEVICE_TOKEN</code></pre>
+            <pre><code>npx wrangler secret put TELEGRAM_WEBHOOK_SECRET</code></pre>
+            <p>Die Chat-ID kennst du noch nicht, setze vorerst <code>0</code>:</p>
+            <pre><code>npx wrangler secret put TELEGRAM_ALLOWED_CHAT_ID</code></pre>
+            <aside class="callout warn" aria-label="Achtung">
+              <p class="callout-title">Geheimnisse bleiben bei Cloudflare</p>
+              <p>Token und Schlüssel gehören nur in die Cloudflare-Secrets und in deinen Passwort-Manager: nicht in den Chat, nicht in Screenshots, nicht in Dateien im Repository. Das Repository ist öffentlich.</p>
+            </aside>
+            <h3>Veröffentlichen</h3>
+            <pre><code>npm run deploy</code></pre>
+            <p>Die Ausgabe nennt deine Adresse, etwa <code>https://miniclaude-relay.&lt;dein-name&gt;.workers.dev</code>. Unten steht dafür <code>&lt;worker&gt;</code>.</p>
+            <pre><code>curl https://&lt;worker&gt;/health</code></pre>
+            <p>Erwartet: <code>ok</code>. Alles Weitere, auch was bei einem Leck zu tun ist, steht in der <a href="https://github.com/TJSTEA/miniclaude/blob/claude/eloquent-ramanujan-ot1wmk/relay/README.md#sicherheit" rel="noopener noreferrer">Relay-README unter Sicherheit</a>.</p>
+          </section>
+
+          <section class="chapter" id="telegram" aria-labelledby="h-telegram">
+            <h2 id="h-telegram"><span class="num" aria-hidden="true">4</span>Telegram und Fotos</h2>
+            <p>Verbinde den Bot mit dem Relay. Ersetze <code>&lt;TOKEN&gt;</code>, <code>&lt;worker&gt;</code> und <code>&lt;SECRET&gt;</code> (den Wert von <code>TELEGRAM_WEBHOOK_SECRET</code>):</p>
+            <pre><code>curl "https://api.telegram.org/bot&lt;TOKEN&gt;/setWebhook" -d url=https://&lt;worker&gt;/telegram -d secret_token=&lt;SECRET&gt;</code></pre>
+            <p>Erwartet: <code>{"ok":true,"result":true,...}</code>. Dann schickst du dem Bot <code>/id</code>, er antwortet mit deiner Chat-ID. Trag sie ein, damit nur du Antworten bekommst:</p>
+            <pre><code>npx wrangler secret put TELEGRAM_ALLOWED_CHAT_ID</code></pre>
+            <aside class="callout tip" aria-label="Tipp">
+              <p class="callout-title">Privater Chat, nicht Gruppe</p>
+              <p>Nimm die ID deines privaten Chats mit dem Bot. Mit einer Gruppen-ID könnte jedes Mitglied fragen und dein Tageslimit verbrauchen.</p>
+            </aside>
+            <h3>Fotos</h3>
+            <ul>
+              <li>Schick ein Bild als <strong>Foto</strong>, nicht als Datei.</li>
+              <li>Ohne Bildunterschrift beschreibt Gemini das Bild kurz auf Deutsch. Mit Bildunterschrift ist der Text deine Frage, etwa „Welche Pflanze ist das?“.</li>
+              <li>Bis 4 MB; ein Foto zählt wie eine Frage gegen das Tageslimit. Fotos werden nicht gespeichert.</li>
+            </ul>
+            <p>Die letzte Antwort, egal ob aus Telegram oder vom Gerät, holt das Gerät unter <em>Inbox (Handy)</em> ab.</p>
+          </section>
+
+          <section class="chapter" id="verdrahtung" aria-labelledby="h-verdrahtung">
+            <h2 id="h-verdrahtung"><span class="num" aria-hidden="true">5</span>Verdrahtung</h2>
+            <figure class="wiring">
+              <a class="wiring-link" href="img/wiring.svg" target="_blank" rel="noopener"><img src="img/wiring.svg" width="800" height="430" loading="lazy" decoding="async" alt="Schaltplan: Akku an B+ und B− des TP4056, OUT+ an 5V, OUT− an GND des ESP32. OLED SDA an GPIO5, SCL an GPIO6, VCC an 3V3. Tasten Hoch GPIO0, Runter GPIO1, Links GPIO3, Rechts GPIO4, OK GPIO7, Zurück GPIO10, jeweils gegen GND. GPIO2, 8 und 9 bleiben frei."></a>
+              <figcaption>Übersicht nach dem üblichen SuperMini-Pinout; antippen öffnet es groß. Maßgeblich ist die Tabelle; vergleiche sie vor dem Löten mit dem Aufdruck deines Boards.</figcaption>
+            </figure>
+            <div class="table-wrap">
+              <table id="pins">
+                <thead><tr><th scope="col">Bauteil</th><th scope="col">Pin am ESP32-C3</th></tr></thead>
+                <tbody>
+                  <tr><td>OLED VCC</td><td>3V3</td></tr>
+                  <tr><td>OLED GND</td><td>GND</td></tr>
+                  <tr><td>OLED SDA</td><td>GPIO5</td></tr>
+                  <tr><td>OLED SCL</td><td>GPIO6</td></tr>
+                  <tr><td>Taste Hoch</td><td>GPIO0</td></tr>
+                  <tr><td>Taste Runter</td><td>GPIO1</td></tr>
+                  <tr><td>Taste Links</td><td>GPIO3</td></tr>
+                  <tr><td>Taste Rechts</td><td>GPIO4</td></tr>
+                  <tr><td>Taste OK</td><td>GPIO7</td></tr>
+                  <tr><td>Taste Zurück</td><td>GPIO10</td></tr>
+                  <tr><td>Lademodul OUT+</td><td>5V</td></tr>
+                  <tr><td>Lademodul OUT−</td><td>GND</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Jede Taste verbindet ihren Pin mit <strong>GND</strong>. Widerstände brauchst du nicht, der Chip hat interne Pull-ups. Die Strapping-Pins GPIO2, 8 und 9 bleiben frei, sonst startet das Board unter Umständen nicht. Die Pins stehen in <a href="https://github.com/TJSTEA/miniclaude/blob/claude/eloquent-ramanujan-ot1wmk/firmware/esp32/include/pins.h" rel="noopener noreferrer"><code>pins.h</code></a>.</p>
+          </section>
+
+          <section class="chapter" id="akku" aria-labelledby="h-akku">
+            <h2 id="h-akku"><span class="num" aria-hidden="true">6</span>Akku und Sicherheit</h2>
+            <aside class="callout warn" aria-label="Achtung">
+              <p class="callout-title">Polung immer messen</p>
+              <p>Kabelfarben und JST-Stecker sind bei günstigen Akkus nicht genormt; mancher Stecker ist andersherum belegt als die Buchse am Modul. Multimeter auf Gleichspannung, rote Spitze an das Kabel, das Plus sein soll: zeigt es etwa 3,7 bis 4,2 V, stimmt es. Steht ein Minus davor, ist es vertauscht.</p>
+            </aside>
+            <ol class="steps">
+              <li><strong>Akku direkt an B+ und B− löten</strong> statt den Stecker blind einzustecken. Passt der Stecker nicht, schneide ihn ab oder pinne ihn um.</li>
+              <li><strong>Ein Kabel nach dem anderen.</strong> Nie beide Akkudrähte gleichzeitig abisolieren: berühren sie sich, gibt es einen Kurzschluss. Das zweite Kabel isolierst du erst ab, wenn das erste angelötet ist.</li>
+              <li><strong>OUT+ an den 5V-Pin, nie an 3V3.</strong> Ein voller Akku hat 4,2 V; der 3V3-Pin erwartet geregelte 3,3 V. Der Spannungsregler auf dem Board macht aus dem 5V-Pin die 3,3 V.</li>
+              <li><strong>Geladen wird über die USB-C-Buchse des TP4056.</strong> Zum Flashen über den USB-Anschluss des ESP32 trennst du den Akku vorher (Schalter aus oder abstecken), weil nicht jedes Board den 5V-Pin per Diode vom USB trennt.</li>
+            </ol>
+            <aside class="callout warn" aria-label="Achtung">
+              <p class="callout-title">Löten und Akku</p>
+              <p>Den Lötkolben immer in die Ablage, nie auf die Schneidematte legen: die schmilzt. Lüften, die Dämpfe vom Flussmittel nicht einatmen, nach dem Löten Hände waschen. Den Akku nicht knicken, durchstechen oder unbeaufsichtigt laden. Ein aufgeblähter Akku wird nicht mehr benutzt.</p>
+            </aside>
+            <aside class="callout tip" aria-label="Tipp">
+              <p class="callout-title">Erst stecken, dann löten</p>
+              <p>Teste Display und Tasten zuerst auf dem Steckbrett, mit USB-Strom und ohne Akku. Der Akku kommt erst dazu, wenn alles läuft.</p>
+            </aside>
+          </section>
+
+          <section class="chapter" id="firmware" aria-labelledby="h-firmware">
+            <h2 id="h-firmware"><span class="num" aria-hidden="true">7</span>Firmware</h2>
+            <h3>Erst im Simulator</h3>
+            <p>Du brauchst nur einen C++-Compiler und <code>make</code> (auf dem Mac: <code>xcode-select --install</code>). Aus dem Projektordner:</p>
+            <pre><code>make -C firmware/sim test</code></pre>
+            <p>Am Ende muss <code>0 failed</code> stehen. Das Gerät im Terminal bedienen:</p>
+            <pre><code>make -C firmware/sim play</code></pre>
+            <p>Oder du probierst es gleich hier im <a href="#geraet">3D-Modell</a> aus: dort läuft dieselbe Firmware-Logik im Browser.</p>
+            <h3>Geheimnisse eintragen</h3>
+            <pre><code>cp firmware/esp32/include/secrets.h.example firmware/esp32/include/secrets.h</code></pre>
+            <p>In <code>secrets.h</code> kommen deine WLANs, der <code>DEVICE_TOKEN</code> und die <code>RELAY_BASE_URL</code> (nur <code>https://</code>). Die Datei ist git-ignoriert; die <a href="https://github.com/TJSTEA/miniclaude/blob/claude/eloquent-ramanujan-ot1wmk/firmware/esp32/include/secrets.h.example" rel="noopener noreferrer">Vorlage</a> erklärt jedes Feld.</p>
+            <aside class="callout warn" aria-label="Achtung">
+              <p class="callout-title"><code>secrets.h</code> nie teilen</p>
+              <p>Nicht committen, nicht in den Chat kopieren, nicht fotografieren.</p>
+            </aside>
+            <h3>Flashen</h3>
+            <p>Mit <a href="https://platformio.org" rel="noopener noreferrer">PlatformIO</a>:</p>
+            <pre><code>cd firmware/esp32 &amp;&amp; pio run -t upload</code></pre>
+            <pre><code>pio device monitor</code></pre>
+            <aside class="callout tip" aria-label="Tipp">
+              <p class="callout-title">Board wird nicht erkannt?</p>
+              <p>BOOT-Taste gedrückt halten, USB einstecken, loslassen. Dann ist der SuperMini im Bootloader.</p>
+            </aside>
+            <p>Vorher kannst du ohne PlatformIO auf Tippfehler prüfen; die Prüfung meldet <code>ESP32 syntax check OK</code>:</p>
+            <pre><code>bash firmware/esp32/check.sh</code></pre>
+          </section>
+
+          <section class="chapter" id="bedienung" aria-labelledby="h-bedienung">
+            <h2 id="h-bedienung"><span class="num" aria-hidden="true">8</span>Bedienung</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Wo</th><th scope="col">Hoch / Runter</th><th scope="col">Links</th><th scope="col">Rechts</th><th scope="col">OK</th><th scope="col">Zurück</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Menü</th><td>Eintrag wählen</td><td>–</td><td>–</td><td>öffnen</td><td>–</td></tr>
+                  <tr><th scope="row">Schnellfragen</th><td>wählen</td><td>–</td><td>–</td><td>Vorlage in den Editor oder sofort senden</td><td>Menü</td></tr>
+                  <tr><th scope="row">Editor</th><td>Zeichen wählen</td><td>Zeichensatz wechseln</td><td>Zeichen übernehmen</td><td>senden</td><td>Zeichen löschen; leer: Menü</td></tr>
+                  <tr><th scope="row">Antwort</th><td>scrollen</td><td>–</td><td>–</td><td>neue Frage</td><td>Menü</td></tr>
+                  <tr><th scope="row">WLAN-Liste</th><td>wählen</td><td>Netz vergessen</td><td>–</td><td>verbinden</td><td>Menü</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Hoch und Runter wiederholen sich, wenn du sie hältst. Fragen sind höchstens 300 Zeichen lang, Antworten höchstens 400. In der WLAN-Liste bedeutet <code>*</code> gespeichert, <code>-</code> offen, ein Leerzeichen gesichert und unbekannt.</p>
+            <div class="screens">
+              <figure><img src="img/screens/03-editor.png" width="128" height="64" loading="lazy" decoding="async" alt="Editor: oben die Frage, darunter die Zeichenauswahl"><figcaption>Editor</figcaption></figure>
+              <figure><img src="img/screens/04-answer.png" width="128" height="64" loading="lazy" decoding="async" alt="Antwort von Gemini, mehrzeilig umgebrochen"><figcaption>Antwort</figcaption></figure>
+              <figure><img src="img/screens/02-quick.png" width="128" height="64" loading="lazy" decoding="async" alt="Liste der Schnellfragen"><figcaption>Schnellfragen</figcaption></figure>
+              <figure><img src="img/screens/06-inbox-phone.png" width="128" height="64" loading="lazy" decoding="async" alt="Inbox: Antwort auf eine Frage, die per Telegram gestellt wurde"><figcaption>Inbox (Handy)</figcaption></figure>
+              <figure><img src="img/screens/09-wlan-list.png" width="128" height="64" loading="lazy" decoding="async" alt="WLAN-Liste mit Markern für gespeicherte und offene Netze"><figcaption>WLAN-Liste</figcaption></figure>
+              <figure><img src="img/screens/08-status.png" width="128" height="64" loading="lazy" decoding="async" alt="Status: WLAN, Relay-Host und Signal"><figcaption>Status</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="chapter" id="hotspot" aria-labelledby="h-hotspot">
+            <h2 id="h-hotspot"><span class="num" aria-hidden="true">9</span>Unterwegs mit dem Hotspot</h2>
+            <ol class="steps">
+              <li><strong>Hotspot einschalten, bevor du fragst.</strong> Das Gerät verbindet sich vor jeder Anfrage selbst neu, aber der Hotspot muss laufen.</li>
+              <li><strong>Nur 2,4 GHz.</strong> iPhone: <em>Einstellungen → Persönlicher Hotspot → Kompatibilität maximieren</em>. Android: Hotspot-Band 2,4 GHz.</li>
+              <li><strong>Am besten vorab in <code>secrets.h</code> eintragen.</strong> Dann verbindet sich das Gerät von selbst.</li>
+              <li><strong>Sonst am Gerät:</strong> Menü → WLAN → Hotspot wählen → Passwort tippen. Wähle es kurz und einfach tippbar, mindestens 8 Zeichen, nur Buchstaben und Ziffern.</li>
+              <li><strong>Schlichter Name.</strong> Ein typografischer Apostroph wie in „Toms iPhone“ funktioniert, erscheint aber als <code>?</code>.</li>
+            </ol>
+            <aside class="callout tip" aria-label="Tipp">
+              <p class="callout-title">Was nicht geht</p>
+              <p>WLANs mit Anmeldeseite (Hotel, Café, Bahn), Firmen- und Uni-WLAN (WPA2-Enterprise) und versteckte Netze. Unterwegs ist der Handy-Hotspot der verlässliche Weg.</p>
+            </aside>
+          </section>
+
+          <section class="chapter" id="fehlersuche" aria-labelledby="h-fehlersuche">
+            <h2 id="h-fehlersuche"><span class="num" aria-hidden="true">10</span>Fehlersuche</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Meldung auf dem Display</th><th scope="col">Ursache und Lösung</th></tr></thead>
+                <tbody>
+                  <tr><td><code>Kein Netz. WLAN oder Relay nicht erreichbar.</code></td><td>Kein WLAN, falsche <code>RELAY_BASE_URL</code> oder Relay nicht erreichbar. Unter <em>Status</em> nachsehen, unter <em>WLAN</em> neu verbinden.</td></tr>
+                  <tr><td><code>Token falsch (401). secrets.h pruefen.</code></td><td><code>DEVICE_TOKEN</code> in <code>secrets.h</code> stimmt nicht mit dem Cloudflare-Secret überein.</td></tr>
+                  <tr><td><code>Tageslimit erreicht. Morgen wieder.</code></td><td>Eingebaute Bremse im Relay (<code>DAILY_LIMIT</code>, Standard 200 pro Tag).</td></tr>
+                  <tr><td><code>Gemini ausgelastet. Spaeter nochmal.</code></td><td>Limit des kostenlosen Gemini-Tarifs. Kurz warten.</td></tr>
+                  <tr><td><code>Gemini nicht erreichbar.</code></td><td>Schlüssel oder Modell im Relay prüfen (<code>MODEL</code> in <code>wrangler.jsonc</code>).</td></tr>
+                  <tr><td><code>Frage nicht akzeptiert.</code></td><td>Frage leer oder länger als 300 Zeichen.</td></tr>
+                  <tr><td><code>Antwort unlesbar.</code></td><td>Unerwartete Antwort vom Relay. Sind Relay und Firmware auf gleichem Stand?</td></tr>
+                  <tr><td><code>Noch keine Antwort.</code></td><td>Die Inbox ist leer: erst dem Bot schreiben oder selbst fragen.</td></tr>
+                  <tr><td><code>Keine Netze gefunden. Hotspot an? Nur 2,4 GHz.</code></td><td>Scan leer: Hotspot einschalten, 2,4 GHz wählen, näher heran.</td></tr>
+                  <tr><td><code>Verbindung fehlgeschlagen. Passwort pruefen.</code></td><td>Passwort falsch, Netz außer Reichweite oder ein WLAN mit Anmeldeseite.</td></tr>
+                  <tr><td><code>Verbunden. Nicht gespeichert (Speicher voll).</code></td><td>Schon 5 eigene Netze gespeichert. Eins in der WLAN-Liste mit Links vergessen.</td></tr>
+                  <tr><td><code>Fest eingetragen (secrets.h), nicht loeschbar.</code></td><td>Netze aus <code>secrets.h</code> änderst du in der Datei und flashst neu.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Probleme mit dem Telegram-Bot (antwortet nicht, Foto als Datei gesendet) stehen in der <a href="https://github.com/TJSTEA/miniclaude/blob/claude/eloquent-ramanujan-ot1wmk/relay/README.md#fehlersuche" rel="noopener noreferrer">Relay-README unter Fehlersuche</a>. Live-Logs des Relays:</p>
+            <pre><code>npx wrangler tail</code></pre>
+          </section>
+
+          <section class="chapter" id="stand" aria-labelledby="h-stand">
+            <h2 id="h-stand"><span class="num" aria-hidden="true">11</span>Ehrlicher Stand</h2>
+            <p>Getestet und in Betrieb: das Relay mit Telegram und Fotos. Die gesamte Gerätelogik (Menüs, Editor, WLAN-Auswahl, Protokoll) ist mit Tests abgesichert und läuft im Simulator und im 3D-Modell. <strong>Noch nicht ausprobiert:</strong></p>
+            <ul>
+              <li>Der ESP32-Teil wurde nie gebaut und lief nie auf echter Hardware. Er ist nur gegen Attrappen auf Syntaxfehler geprüft.</li>
+              <li>Die Pins sind ein Vorschlag. Manche SuperMini-Boards führen Pins anders heraus.</li>
+              <li>Bibliotheksversionen (HTTPS-Client, <code>Preferences</code>, U8g2) können je nach Arduino-ESP32-Version abweichen.</li>
+              <li>Die Zeichenposition auf dem echten Display kann um eine Pixelzeile abweichen.</li>
+              <li>Entprellzeiten sind getestet, aber nicht an echten Tastern.</li>
+              <li>Akkubetrieb: keine Akku-Anzeige, keine Stromsparfunktion. Bei fast leerem Akku kann das Board neu starten.</li>
+              <li>Im 3D-Modell sind Relay und WLAN simuliert; es zeigt die Bedienung, nicht die echte Verbindung.</li>
+            </ul>
+            <p>Die vollständige Liste steht in der <a href="https://github.com/TJSTEA/miniclaude/blob/claude/eloquent-ramanujan-ot1wmk/firmware/README.md#ungeprüft-und-bekannte-risiken" rel="noopener noreferrer">Firmware-README</a>.</p>
+          </section>
+        </div>
+      </div>
+      <p class="sr-only" id="announce" aria-live="polite"></p>
       <!-- guide:end -->
     </section>
 
