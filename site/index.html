@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#161A1D">
+  <meta name="description" content="Bauanleitung und bedienbares 3D-Modell des MiniClaude-Taschengeräts.">
+  <title>MiniClaude</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="js/theme-boot.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="topbar">
+    <a class="brand" href="#anleitung"><!-- logo:start --><svg class="logo-mark" viewBox="0 0 59 7" width="177" height="21" role="img" aria-label="MiniClaude" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="12" y="0" width="1" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="13" y="1" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="15" y="2" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="19" y="0" width="1" height="1"/><rect x="20" y="0" width="1" height="1"/><rect x="21" y="0" width="1" height="1"/><rect x="20" y="1" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="21" y="5" width="1" height="1"/><rect x="25" y="0" width="1" height="1"/><rect x="26" y="0" width="1" height="1"/><rect x="24" y="1" width="1" height="1"/><rect x="27" y="1" width="1" height="1"/><rect x="24" y="2" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="31" y="5" width="1" height="1"/><rect x="32" y="5" width="1" height="1"/><rect x="33" y="5" width="1" height="1"/><rect x="37" y="0" width="1" height="1"/><rect x="38" y="0" width="1" height="1"/><rect x="36" y="1" width="1" height="1"/><rect x="39" y="1" width="1" height="1"/><rect x="36" y="2" width="1" height="1"/><rect x="39" y="2" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="37" y="3" width="1" height="1"/><rect x="38" y="3" width="1" height="1"/><rect x="39" y="3" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="39" y="4" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="39" y="5" width="1" height="1"/><rect x="42" y="0" width="1" height="1"/><rect x="45" y="0" width="1" height="1"/><rect x="42" y="1" width="1" height="1"/><rect x="45" y="1" width="1" height="1"/><rect x="42" y="2" width="1" height="1"/><rect x="45" y="2" width="1" height="1"/><rect x="42" y="3" width="1" height="1"/><rect x="45" y="3" width="1" height="1"/><rect x="42" y="4" width="1" height="1"/><rect x="45" y="4" width="1" height="1"/><rect x="43" y="5" width="1" height="1"/><rect x="44" y="5" width="1" height="1"/><rect x="48" y="0" width="1" height="1"/><rect x="49" y="0" width="1" height="1"/><rect x="50" y="0" width="1" height="1"/><rect x="48" y="1" width="1" height="1"/><rect x="51" y="1" width="1" height="1"/><rect x="48" y="2" width="1" height="1"/><rect x="51" y="2" width="1" height="1"/><rect x="48" y="3" width="1" height="1"/><rect x="51" y="3" width="1" height="1"/><rect x="48" y="4" width="1" height="1"/><rect x="51" y="4" width="1" height="1"/><rect x="48" y="5" width="1" height="1"/><rect x="49" y="5" width="1" height="1"/><rect x="50" y="5" width="1" height="1"/><rect x="54" y="0" width="1" height="1"/><rect x="55" y="0" width="1" height="1"/><rect x="56" y="0" width="1" height="1"/><rect x="57" y="0" width="1" height="1"/><rect x="54" y="1" width="1" height="1"/><rect x="54" y="2" width="1" height="1"/><rect x="55" y="2" width="1" height="1"/><rect x="56" y="2" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="54" y="4" width="1" height="1"/><rect x="54" y="5" width="1" height="1"/><rect x="55" y="5" width="1" height="1"/><rect x="56" y="5" width="1" height="1"/><rect x="57" y="5" width="1" height="1"/></svg><!-- logo:end --></a>
+    <nav class="tabs" role="tablist" aria-label="Bereiche">
+      <a class="tab" id="tab-anleitung" role="tab" href="#anleitung" aria-controls="anleitung" aria-selected="true">Anleitung</a>
+      <a class="tab" id="tab-geraet" role="tab" href="#geraet" aria-controls="geraet" aria-selected="false" tabindex="-1">3D-Gerät</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Helles Design einschalten">
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="panel" id="anleitung" role="tabpanel" aria-labelledby="tab-anleitung" tabindex="-1">
+      <!-- guide:start -->
+      <div class="guide-hero">
+        <h1>MiniClaude bauen</h1>
+        <p class="lede">Ein Taschengerät mit OLED und sechs Tasten, das deine Fragen über einen eigenen kleinen Server an Gemini schickt.</p>
+      </div>
+      <!-- guide:end -->
+    </section>
+
+    <section class="panel" id="geraet" role="tabpanel" aria-labelledby="tab-geraet" tabindex="-1" hidden>
+      <!-- device:start -->
+      <h1>3D-Gerät</h1>
+      <!-- device:end -->
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Privates Bastelprojekt. Quellcode und ausführliche Anleitungen liegen auf <a href="https://github.com/TJSTEA/miniclaude" rel="noopener noreferrer">GitHub</a>.</p>
+  </footer>
+</body>
+</html>

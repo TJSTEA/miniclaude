@@ -1,0 +1,70 @@
+// Page shell: theme toggle, tabs with hash routing, offline support.
+import { applyTheme, initialTheme, saveTheme, storedTheme } from './theme.js';
+
+const doc = document;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// Theme
+const prefersDark = !window.matchMedia('(prefers-color-scheme: light)').matches;
+applyTheme(doc, initialTheme(storedTheme(localStorage), prefersDark));
+doc.getElementById('theme-toggle').addEventListener('click', () => {
+  const next = doc.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(doc, next);
+  saveTheme(localStorage, next);
+});
+
+// Tabs: #geraet opens the device, every other hash (chapter anchors included) the guide.
+const tabs = { anleitung: doc.getElementById('tab-anleitung'), geraet: doc.getElementById('tab-geraet') };
+const panels = { anleitung: doc.getElementById('anleitung'), geraet: doc.getElementById('geraet') };
+let current = null;
+const listeners = [];
+
+export function onTabChange(fn) { listeners.push(fn); }
+
+function show(name, { focus = false } = {}) {
+  if (name === current) return;
+  current = name;
+  for (const key of Object.keys(tabs)) {
+    const active = key === name;
+    tabs[key].setAttribute('aria-selected', String(active));
+    tabs[key].tabIndex = active ? 0 : -1;
+    panels[key].hidden = !active;
+  }
+  const panel = panels[name];
+  if (!reducedMotion.matches) {
+    panel.classList.remove('is-entering');
+    void panel.offsetWidth;  // restart the entrance animation
+    panel.classList.add('is-entering');
+  }
+  if (focus) panel.focus({ preventScroll: true });
+  for (const fn of listeners) fn(name);
+}
+
+function route() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash === 'geraet') {
+    show('geraet');
+    return;
+  }
+  show('anleitung');
+  if (hash && hash !== 'anleitung') doc.getElementById(hash)?.scrollIntoView();
+}
+
+window.addEventListener('hashchange', route);
+route();
+
+// Arrow keys move between tabs (ARIA tabs pattern).
+doc.querySelector('.tabs').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const next = current === 'anleitung' ? 'geraet' : 'anleitung';
+  tabs[next].focus();
+  location.hash = next;
+  e.preventDefault();
+});
+
+// Offline: cache the site after the first visit.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* offline mode is optional */ });
+  });
+}

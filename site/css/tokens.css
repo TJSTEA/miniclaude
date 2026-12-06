@@ -1,0 +1,54 @@
+/* Design tokens. Colours by role: text, orange = accent/action/warning (copper), green = commands/tips/success (solder mask). */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161a1d;
+  --surface: #1f2529;
+  --surface-2: #262d32;
+  --border: #323b41;
+  --text: #eceff1;
+  --muted: #a9b2b8;
+  --orange: #ff9f43;
+  --green: #4cd07d;
+  --on-orange: #1a1206;
+  --on-green: #08190e;
+  --warn-bg: #2b2016;
+  --tip-bg: #15261b;
+  --code-bg: #12161a;
+  --oled-yellow: #f2c94c;
+  --oled-blue: #3a8dff;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f6f4;
+  --surface: #ffffff;
+  --surface-2: #eceeeb;
+  --border: #d5dad6;
+  --text: #2a2f33;
+  --muted: #555e65;
+  --orange: #a85400;
+  --green: #17773a;
+  --on-orange: #ffffff;
+  --on-green: #ffffff;
+  --warn-bg: #fbefe3;
+  --tip-bg: #e7f4ea;
+  --code-bg: #eef1ee;
+  --oled-yellow: #f2c94c;
+  --oled-blue: #3a8dff;
+}
+
+:root {
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+  --radius-s: 4px;
+  --radius-m: 10px;
+  --measure: 68ch;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
