@@ -114,6 +114,109 @@ try {
   if (shots) await p.page.screenshot({ path: `${shots}/phone.png` });
   check('phone: no console errors', p.problems.length === 0, p.problems.join(' | '));
 
+  // ---------- Device tab ----------
+  const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
+  const d = await openPage(dctx);
+  const requests = [];
+  d.page.on('request', (r) => requests.push(r.url()));
+  await d.page.goto(`${url}?debug`);
+  await d.page.waitForLoadState('networkidle');
+  check('3D code not loaded for the guide', !requests.some((u) => /three\.(module|core)\.js|device\.wasm|device3d\.js/.test(u)));
+  await d.page.click('#tab-geraet');
+  await d.page.waitForSelector('#device[data-state="ready"]', { timeout: 20000 });
+  check('3D code loaded when the tab opens', requests.some((u) => u.endsWith('three.core.js')) && requests.some((u) => u.endsWith('device.wasm')));
+  const screenText = () => d.page.textContent('[data-display-text]');
+  const firstLine = async () => (await screenText()).split('\n')[0];
+  check('display shows the menu', (await screenText()).includes('> Frage tippen'));
+
+  await d.page.click('[data-key="1"]');
+  await d.page.waitForTimeout(120);
+  await d.page.click('[data-key="4"]');
+  const quick = await d.page.waitForFunction(() => document.querySelector('[data-display-text]').textContent.startsWith('Schnellfragen'), null, { timeout: 2000 }).then(() => true, () => false);
+  check('keypad Down then OK opens Schnellfragen', quick, await screenText());
+
+  await d.page.click('[data-action="reset"]');
+  await d.page.waitForTimeout(150);
+  check('Neu starten returns to the menu', (await firstLine()).startsWith('MINICLAUDE') && (await screenText()).includes('> Frage tippen'));
+
+  const ok = await d.page.evaluate(() => window.__mcDevice.keyScreenPos('OK'));
+  await d.page.mouse.click(ok.x, ok.y);
+  const editor = await d.page.waitForFunction(() => document.querySelector('[data-display-text]').textContent.startsWith('Frage'), null, { timeout: 2000 }).then(() => true, () => false);
+  check('clicking the 3D OK key opens the editor', editor, await screenText());
+
+  await d.page.click('[data-action="reset"]');
+  await d.page.locator('#device h1').click();  // focus outside buttons, like a user would
+  await d.page.keyboard.down('ArrowDown');
+  await d.page.waitForTimeout(60);
+  await d.page.keyboard.up('ArrowDown');
+  const moved = await d.page.waitForFunction(() => document.querySelector('[data-display-text]').textContent.includes('> Schnellfragen'), null, { timeout: 2000 }).then(() => true, () => false);
+  check('keyboard ArrowDown moves the selection', moved, await screenText());
+
+  const before = await d.page.evaluate(() => window.__mcRenders);
+  await d.page.click('[data-camera="explode"]');
+  await d.page.waitForTimeout(900);
+  check('Explosion is selected and animates', await d.page.getAttribute('[data-camera="explode"]', 'aria-pressed') === 'true'
+    && (await d.page.evaluate(() => window.__mcRenders)) > before + 5);
+  if (shots) await d.page.screenshot({ path: `${shots}/device-desktop-dark-explode.png` });
+  await d.page.click('[data-camera="angle"]');
+  await d.page.waitForTimeout(900);
+  if (shots) await d.page.screenshot({ path: `${shots}/device-desktop-dark.png` });
+
+  await d.page.click('#tab-anleitung');
+  await d.page.waitForURL(/#anleitung$/);
+  await d.page.click('#tab-geraet');
+  await d.page.waitForURL(/#geraet$/);
+  await d.page.waitForSelector('#device canvas', { state: 'visible', timeout: 2000 }).catch(() => {});
+  check('device survives switching tabs', (await screenText()).length > 0 && await d.page.isVisible('#device canvas'));
+  check('device: no console errors or CSP violations', d.problems.length === 0, d.problems.join(' | '));
+  await dctx.close();
+
+  // Idle: with reduced motion nothing is rendered while nobody touches the device.
+  const ictx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  const idle = await openPage(ictx);
+  await idle.page.goto(`${url}?debug#geraet`);
+  await idle.page.waitForSelector('#device[data-state="ready"]', { timeout: 20000 });
+  await idle.page.waitForTimeout(500);
+  const r0 = await idle.page.evaluate(() => window.__mcRenders);
+  await idle.page.waitForTimeout(2000);
+  const r1 = await idle.page.evaluate(() => window.__mcRenders);
+  check('idle with reduced motion renders nothing for 2 s', r0 > 0 && r1 === r0, `${r0} -> ${r1}`);
+  await ictx.close();
+
+  // The whole device stays inside the canvas in every camera view, on phone, tablet and desktop.
+  for (const [label, opts] of [['phone', devices['iPhone 13']], ['tablet', devices['iPad Mini']], ['desktop', { viewport: { width: 1280, height: 800 } }]]) {
+    const fctx = await browser.newContext({ ...opts, reducedMotion: 'reduce' });
+    const fit = await openPage(fctx);
+    await fit.page.goto(`${url}?debug#geraet`);
+    await fit.page.waitForSelector('#device[data-state="ready"]', { timeout: 20000 });
+    for (const view of ['angle', 'front', 'explode']) {
+      await fit.page.click(`[data-camera="${view}"]`);
+      await fit.page.waitForTimeout(300);
+      const b = await fit.page.evaluate(() => window.__mcDevice.boundsOnScreen());
+      const inside = b.left >= 0 && b.top >= 0 && b.right <= b.width && b.bottom <= b.height;
+      check(`${label}: whole device visible in view ${view}`, inside, JSON.stringify(b));
+    }
+    await fctx.close();
+  }
+
+  if (shots) {
+    for (const [name, opts] of [['device-desktop-light', { viewport: { width: 1280, height: 800 }, colorScheme: 'light' }],
+      ['device-phone-dark', { ...devices['iPhone 13'], colorScheme: 'dark' }], ['device-phone-light', { ...devices['iPhone 13'], colorScheme: 'light' }]]) {
+      const ctx = await browser.newContext({ ...opts, reducedMotion: 'reduce' });
+      const pg = await ctx.newPage();
+      await pg.goto(`${url}#geraet`);
+      await pg.waitForSelector('#device[data-state="ready"]', { timeout: 20000 });
+      await pg.waitForTimeout(300);
+      await pg.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
+      if (name === 'device-phone-dark') {
+        await pg.click('[data-camera="explode"]');
+        await pg.waitForTimeout(300);
+        await pg.screenshot({ path: `${shots}/${name}-explode.png` });
+      }
+      await ctx.close();
+    }
+  }
+
   if (shots) {
     // Full-page shots of the guide in both themes; reduced motion so nothing is mid-animation.
     for (const [name, opts] of [['guide-desktop', { viewport: { width: 1280, height: 800 } }], ['guide-phone', devices['iPhone 13']]]) {

@@ -4,6 +4,7 @@ const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/style.css',
   'js/app.js', 'js/theme.js', 'js/theme-boot.js', 'js/guide.js',
+  'js/device3d.js', 'js/firmware.js', 'js/keys.js', 'js/model.js',
   'img/icon.svg', 'img/icon-192.png', 'img/wiring.svg', 'img/screens/01-menu.png',
 ];
 

@@ -325,7 +325,43 @@
 
     <section class="panel" id="geraet" role="tabpanel" aria-labelledby="tab-geraet" tabindex="-1" hidden>
       <!-- device:start -->
-      <h1>3D-Gerät</h1>
+      <div class="device" id="device" data-state="idle">
+        <div class="device-head">
+          <h1>3D-Gerät</h1>
+          <p class="lede">Dreh das fertige Gerät mit Finger oder Maus und bedien es wie das echte: am Modell, mit der Tastenleiste oder mit der Tastatur.</p>
+        </div>
+        <div class="device-grid">
+          <div class="stage">
+            <div class="stage-view" data-view></div>
+            <p class="stage-status" data-status role="status">3D-Modell wird geladen …</p>
+            <div class="stage-camera" role="group" aria-label="Ansicht">
+              <button type="button" class="chip" data-camera="front" aria-pressed="false">Vorne</button>
+              <button type="button" class="chip" data-camera="angle" aria-pressed="true">Schräg</button>
+              <button type="button" class="chip" data-camera="explode" aria-pressed="false">Explosion</button>
+            </div>
+          </div>
+          <div class="device-side">
+            <div class="keypad" role="group" aria-label="Tasten des Geräts">
+              <button type="button" class="key key-dir key-up" data-key="0" aria-label="Hoch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+              <button type="button" class="key key-dir key-left" data-key="2" aria-label="Links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <button type="button" class="key key-ok" data-key="4">OK</button>
+              <button type="button" class="key key-dir key-right" data-key="3" aria-label="Rechts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button type="button" class="key key-dir key-down" data-key="1" aria-label="Runter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+              <button type="button" class="key key-back" data-key="5">Zurück</button>
+            </div>
+            <p class="keyboard-hint">Tastatur: Pfeile oder WASD, Enter oder Leertaste für OK, Rücktaste oder B für Zurück.</p>
+            <button type="button" class="btn btn-ghost" data-action="reset">Neu starten</button>
+            <aside class="callout tip" aria-label="Hinweis">
+              <p class="callout-title">Nur eine Simulation</p>
+              <p>Simuliert: Antworten und WLAN sind nicht echt. Tipp: Frage mit dem Wort 'netz' zeigt den Netzfehler, Hotspot-Passwort ist hotspot123.</p>
+            </aside>
+            <div class="display-text">
+              <p class="display-text-title" id="display-text-title">Display als Text</p>
+              <pre data-display-text aria-live="polite" aria-atomic="true" aria-labelledby="display-text-title"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
       <!-- device:end -->
     </section>
   </main>

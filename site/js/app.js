@@ -72,6 +72,30 @@ initCopyButtons(doc, (text) => {
 initToc(doc, window);
 initReveal(doc, window);
 
+// Device tab: three.js and the firmware load only when the tab is opened for the first time.
+let device = null;
+let deviceLoading = null;
+const debug = new URLSearchParams(location.search).has('debug');
+function openDevice() {
+  if (device) { device.setActive(true); return; }
+  if (deviceLoading) return;
+  const root = doc.getElementById('device');
+  deviceLoading = import('./device3d.js')
+    .then((m) => m.mountDevice(root, { reducedMotion: reducedMotion.matches, debug }))
+    .then((d) => { device = d; if (current !== 'geraet') d.setActive(false); })
+    .catch((err) => {
+      root.dataset.state = 'error';
+      root.querySelector('[data-status]').textContent = 'Das Gerät konnte nicht geladen werden. Seite neu laden oder später nochmal versuchen.';
+      console.warn(err);
+      deviceLoading = null;
+    });
+}
+onTabChange((name) => {
+  if (name === 'geraet') openDevice();
+  else device?.setActive(false);
+});
+if (current === 'geraet') openDevice();
+
 // Offline: cache the site after the first visit.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

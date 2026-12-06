@@ -42,26 +42,26 @@ export function buildDevice() {
   const inKeyHole = (x, y) => KEYS.some((k) => inside(x, y, capRect(k)));
 
   const parts = [
-    { name: 'case-bottom', color: '#b9beb8', explode: [0, 0, -16],
+    { name: 'case-bottom', color: '#b9beb8', explode: [0, 0, -10],
       voxels: box(0, W - 1, 0, L - 1, 0, 6, (x, y, z) => (z > 0 && !isWall(x, y)) || inUsb(x, y, z)) },
-    { name: 'case-top', color: '#dfe2dc', explode: [0, 0, 26],
+    { name: 'case-top', color: '#dfe2dc', explode: [0, 0, 32],
       voxels: box(0, W - 1, 0, L - 1, 7, LID, (x, y, z) =>
         (z < LID && !isWall(x, y)) || (z === LID && (inside(x, y, GLASS) || inKeyHole(x, y)))) },
-    { name: 'battery', color: '#9fb0bf', explode: [0, 0, -9], voxels: box(3, 36, 2, 33, 1, 6) },
-    { name: 'charger', color: '#2f5fa8', explode: [0, 0, -9], voxels: box(12, 28, 35, 56, 1, 3) },
-    { name: 'usb-c', color: '#8d969e', explode: [0, 0, -9], voxels: box(USB.x0, USB.x1, USB.y0, USB.y1, USB.z0, USB.z1) },
-    { name: 'pcb', color: '#1f6b3a', explode: [0, 0, 3],
+    { name: 'battery', color: '#9fb0bf', explode: [0, 0, -5], voxels: box(3, 36, 2, 33, 1, 6) },
+    { name: 'charger', color: '#2f5fa8', explode: [0, 0, -5], voxels: box(12, 28, 35, 56, 1, 3) },
+    { name: 'usb-c', color: '#8d969e', explode: [0, 0, -5], voxels: box(USB.x0, USB.x1, USB.y0, USB.y1, USB.z0, USB.z1) },
+    { name: 'pcb', color: '#1f6b3a', explode: [0, 0, 2],
       voxels: [
         ...box(2, 37, 1, 58, 7, 7),
         // tactile switch bodies (6 x 6) under the caps
         ...KEYS.flatMap((k) => box(k.cx - 3, k.cx + 2, k.cy - 3, k.cy + 2, 8, 11)),
       ] },
-    { name: 'esp32', color: '#20252b', explode: [0, 0, 8], voxels: box(11, 28, 35, 57, 8, 10) },
-    { name: 'oled-glass', color: '#05080a', explode: [0, 0, 17], voxels: box(GLASS.x0, GLASS.x1, GLASS.y0, GLASS.y1, 12, LID) },
+    { name: 'esp32', color: '#20252b', explode: [0, 0, 5], voxels: box(11, 28, 35, 57, 8, 10) },
+    { name: 'oled-glass', color: '#05080a', explode: [0, 0, 9], voxels: box(GLASS.x0, GLASS.x1, GLASS.y0, GLASS.y1, 12, LID) },
     ...KEYS.map((k) => {
       const r = capRect(k);
       const color = k.part === 'key-ok' ? '#3fbf6f' : k.part === 'key-back' ? '#6b747b' : '#f08a2c';
-      return { name: k.part, color, explode: [0, 0, 21], voxels: box(r.x0, r.x1, r.y0, r.y1, LID - 1, H - 1) };
+      return { name: k.part, color, explode: [0, 0, 14], voxels: box(r.x0, r.x1, r.y0, r.y1, LID - 1, H - 1) };
     }),
   ];
 
