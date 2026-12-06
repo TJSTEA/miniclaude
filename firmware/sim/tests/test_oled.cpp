@@ -84,3 +84,14 @@ TEST(inverted_cell) {
   CHECK(!px(p, 0, 0) && !px(p, 7, 0));
   CHECK(d.inverted(0, 0));
 }
+
+TEST(oled_clear_frames) {
+  OledSim d;
+  d.print(0, 0, "eins");
+  d.flush();
+  d.flush();
+  CHECK_EQ(d.frames().size(), static_cast<size_t>(2));
+  d.clearFrames();
+  CHECK(d.frames().empty());
+  CHECK_EQ(d.rowText(0), std::string("eins"));  // the grid is untouched
+}
