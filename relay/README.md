@@ -1,5 +1,7 @@
 # MiniClaude Relay
 
+**Bauanleitung für das ganze Projekt im Browser:** https://tjstea.github.io/miniclaude/
+
 Ein kleiner Server (Cloudflare Worker), der Fragen aus **Telegram** und später von deinem **Taschengerät** mit **Gemini** beantwortet. Der API-Key liegt nur bei Cloudflare, nie im Gerät oder im Code.
 
 ```

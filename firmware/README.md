@@ -1,5 +1,7 @@
 # MiniClaude Firmware
 
+**Anleitung und bedienbares 3D-Modell im Browser:** https://tjstea.github.io/miniclaude/
+
 Firmware für das Taschengerät (ESP32-C3 SuperMini, 0,96"-OLED, 6 Tasten). Das Gerät schickt Fragen an das [Relay](../relay/README.md) (Gemini, kostenlos) und zeigt die Antwort auf 21 × 8 Zeichen an. Antworten, die du dem Telegram-Bot schickst, holst du am Gerät über **Inbox (Handy)** ab.
 
 > **Ehrlicher Stand:** Die gesamte Logik (Menüs, Editor, WLAN-Auswahl, Protokoll) ist getestet und läuft im Simulator am Rechner. Der **ESP32-Teil (`esp32/`) wurde noch nie gebaut und lief noch nie auf echter Hardware.** Er ist nur mit Attrappen-Headern auf Syntaxfehler geprüft. Mehr dazu unter [Ungeprüft und bekannte Risiken](#ungeprüft-und-bekannte-risiken).

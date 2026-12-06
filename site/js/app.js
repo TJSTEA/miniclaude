@@ -22,7 +22,7 @@ const listeners = [];
 
 export function onTabChange(fn) { listeners.push(fn); }
 
-function show(name, { focus = false } = {}) {
+function show(name, { focus = false, animate = true } = {}) {
   if (name === current) return;
   current = name;
   for (const key of Object.keys(tabs)) {
@@ -32,7 +32,7 @@ function show(name, { focus = false } = {}) {
     panels[key].hidden = !active;
   }
   const panel = panels[name];
-  if (!reducedMotion.matches) {
+  if (animate && !reducedMotion.matches) {
     panel.classList.remove('is-entering');
     void panel.offsetWidth;  // restart the entrance animation
     panel.classList.add('is-entering');
@@ -41,18 +41,18 @@ function show(name, { focus = false } = {}) {
   for (const fn of listeners) fn(name);
 }
 
-function route() {
+function route({ animate = true } = {}) {
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash === 'geraet') {
-    show('geraet');
+    show('geraet', { animate });
     return;
   }
-  show('anleitung');
+  show('anleitung', { animate });
   if (hash && hash !== 'anleitung') doc.getElementById(hash)?.scrollIntoView();
 }
 
-window.addEventListener('hashchange', route);
-route();
+window.addEventListener('hashchange', () => route());
+route({ animate: false });  // first paint without entrance animation
 
 // Arrow keys move between tabs (ARIA tabs pattern).
 doc.querySelector('.tabs').addEventListener('keydown', (e) => {

@@ -1,0 +1,58 @@
+# Builds, tests and scans the website, then deploys it to GitHub Pages.
+# Nothing is deployed when any test or the secret scan fails.
+name: Pages
+
+on:
+  push:
+    branches: [claude/eloquent-ramanujan-ot1wmk]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install Emscripten
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends emscripten
+      - name: Firmware simulator tests
+        run: make -C firmware/sim test
+      - name: Relay tests
+        run: cd relay && npm ci && npm test
+      - name: Firmware as WebAssembly
+        run: make -C firmware/web test
+      - name: Site unit tests
+        run: node --test site/test/*.test.mjs
+      - name: Contrast check
+        run: node scripts/check-contrast.mjs
+      - name: Build site
+        run: bash scripts/build-site.sh
+      - name: Secret scan
+        run: node scripts/check-secrets.mjs _site
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

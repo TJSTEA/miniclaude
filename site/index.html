@@ -109,10 +109,10 @@
           <section class="chapter" id="relay" aria-labelledby="h-relay">
             <h2 id="h-relay"><span class="num" aria-hidden="true">3</span>Relay einrichten</h2>
             <p>Das Relay ist ein Cloudflare Worker. Du brauchst Node.js, ein kostenloses Cloudflare-Konto, ein Telegram-Bot-Token von <code>@BotFather</code> und einen Gemini-API-Key aus <a href="https://aistudio.google.com" rel="noopener noreferrer">Google AI Studio</a>. Alle Befehle laufen im Terminal.</p>
-            <aside class="callout warn" aria-label="Achtung">
+            <div class="callout warn" role="note" aria-label="Achtung">
               <p class="callout-title">Datenschutz im Free Tier</p>
               <p>Im kostenlosen Gemini-Tarif darf Google deine Eingaben zur Produktverbesserung nutzen. Stell keine privaten Fragen und schick keine privaten Fotos.</p>
-            </aside>
+            </div>
             <h3>Projekt holen und testen</h3>
             <pre><code>git clone -b claude/eloquent-ramanujan-ot1wmk https://github.com/TJSTEA/miniclaude.git</code></pre>
             <pre><code>cd miniclaude/relay &amp;&amp; npm install</code></pre>
@@ -131,10 +131,10 @@
             <pre><code>npx wrangler secret put TELEGRAM_WEBHOOK_SECRET</code></pre>
             <p>Die Chat-ID kennst du noch nicht, setze vorerst <code>0</code>:</p>
             <pre><code>npx wrangler secret put TELEGRAM_ALLOWED_CHAT_ID</code></pre>
-            <aside class="callout warn" aria-label="Achtung">
+            <div class="callout warn" role="note" aria-label="Achtung">
               <p class="callout-title">Geheimnisse bleiben bei Cloudflare</p>
               <p>Token und Schlüssel gehören nur in die Cloudflare-Secrets und in deinen Passwort-Manager: nicht in den Chat, nicht in Screenshots, nicht in Dateien im Repository. Das Repository ist öffentlich.</p>
-            </aside>
+            </div>
             <h3>Veröffentlichen</h3>
             <pre><code>npm run deploy</code></pre>
             <p>Die Ausgabe nennt deine Adresse, etwa <code>https://miniclaude-relay.&lt;dein-name&gt;.workers.dev</code>. Unten steht dafür <code>&lt;worker&gt;</code>.</p>
@@ -148,10 +148,10 @@
             <pre><code>curl "https://api.telegram.org/bot&lt;TOKEN&gt;/setWebhook" -d url=https://&lt;worker&gt;/telegram -d secret_token=&lt;SECRET&gt;</code></pre>
             <p>Erwartet: <code>{"ok":true,"result":true,...}</code>. Dann schickst du dem Bot <code>/id</code>, er antwortet mit deiner Chat-ID. Trag sie ein, damit nur du Antworten bekommst:</p>
             <pre><code>npx wrangler secret put TELEGRAM_ALLOWED_CHAT_ID</code></pre>
-            <aside class="callout tip" aria-label="Tipp">
+            <div class="callout tip" role="note" aria-label="Tipp">
               <p class="callout-title">Privater Chat, nicht Gruppe</p>
               <p>Nimm die ID deines privaten Chats mit dem Bot. Mit einer Gruppen-ID könnte jedes Mitglied fragen und dein Tageslimit verbrauchen.</p>
-            </aside>
+            </div>
             <h3>Fotos</h3>
             <ul>
               <li>Schick ein Bild als <strong>Foto</strong>, nicht als Datei.</li>
@@ -191,24 +191,24 @@
 
           <section class="chapter" id="akku" aria-labelledby="h-akku">
             <h2 id="h-akku"><span class="num" aria-hidden="true">6</span>Akku und Sicherheit</h2>
-            <aside class="callout warn" aria-label="Achtung">
+            <div class="callout warn" role="note" aria-label="Achtung">
               <p class="callout-title">Polung immer messen</p>
               <p>Kabelfarben und JST-Stecker sind bei günstigen Akkus nicht genormt; mancher Stecker ist andersherum belegt als die Buchse am Modul. Multimeter auf Gleichspannung, rote Spitze an das Kabel, das Plus sein soll: zeigt es etwa 3,7 bis 4,2 V, stimmt es. Steht ein Minus davor, ist es vertauscht.</p>
-            </aside>
+            </div>
             <ol class="steps">
               <li><strong>Akku direkt an B+ und B− löten</strong> statt den Stecker blind einzustecken. Passt der Stecker nicht, schneide ihn ab oder pinne ihn um.</li>
               <li><strong>Ein Kabel nach dem anderen.</strong> Nie beide Akkudrähte gleichzeitig abisolieren: berühren sie sich, gibt es einen Kurzschluss. Das zweite Kabel isolierst du erst ab, wenn das erste angelötet ist.</li>
               <li><strong>OUT+ an den 5V-Pin, nie an 3V3.</strong> Ein voller Akku hat 4,2 V; der 3V3-Pin erwartet geregelte 3,3 V. Der Spannungsregler auf dem Board macht aus dem 5V-Pin die 3,3 V.</li>
               <li><strong>Geladen wird über die USB-C-Buchse des TP4056.</strong> Zum Flashen über den USB-Anschluss des ESP32 trennst du den Akku vorher (Schalter aus oder abstecken), weil nicht jedes Board den 5V-Pin per Diode vom USB trennt.</li>
             </ol>
-            <aside class="callout warn" aria-label="Achtung">
+            <div class="callout warn" role="note" aria-label="Achtung">
               <p class="callout-title">Löten und Akku</p>
               <p>Den Lötkolben immer in die Ablage, nie auf die Schneidematte legen: die schmilzt. Lüften, die Dämpfe vom Flussmittel nicht einatmen, nach dem Löten Hände waschen. Den Akku nicht knicken, durchstechen oder unbeaufsichtigt laden. Ein aufgeblähter Akku wird nicht mehr benutzt.</p>
-            </aside>
-            <aside class="callout tip" aria-label="Tipp">
+            </div>
+            <div class="callout tip" role="note" aria-label="Tipp">
               <p class="callout-title">Erst stecken, dann löten</p>
               <p>Teste Display und Tasten zuerst auf dem Steckbrett, mit USB-Strom und ohne Akku. Der Akku kommt erst dazu, wenn alles läuft.</p>
-            </aside>
+            </div>
           </section>
 
           <section class="chapter" id="firmware" aria-labelledby="h-firmware">
@@ -222,18 +222,18 @@
             <h3>Geheimnisse eintragen</h3>
             <pre><code>cp firmware/esp32/include/secrets.h.example firmware/esp32/include/secrets.h</code></pre>
             <p>In <code>secrets.h</code> kommen deine WLANs, der <code>DEVICE_TOKEN</code> und die <code>RELAY_BASE_URL</code> (nur <code>https://</code>). Die Datei ist git-ignoriert; die <a href="https://github.com/TJSTEA/miniclaude/blob/claude/eloquent-ramanujan-ot1wmk/firmware/esp32/include/secrets.h.example" rel="noopener noreferrer">Vorlage</a> erklärt jedes Feld.</p>
-            <aside class="callout warn" aria-label="Achtung">
+            <div class="callout warn" role="note" aria-label="Achtung">
               <p class="callout-title"><code>secrets.h</code> nie teilen</p>
               <p>Nicht committen, nicht in den Chat kopieren, nicht fotografieren.</p>
-            </aside>
+            </div>
             <h3>Flashen</h3>
             <p>Mit <a href="https://platformio.org" rel="noopener noreferrer">PlatformIO</a>:</p>
             <pre><code>cd firmware/esp32 &amp;&amp; pio run -t upload</code></pre>
             <pre><code>pio device monitor</code></pre>
-            <aside class="callout tip" aria-label="Tipp">
+            <div class="callout tip" role="note" aria-label="Tipp">
               <p class="callout-title">Board wird nicht erkannt?</p>
               <p>BOOT-Taste gedrückt halten, USB einstecken, loslassen. Dann ist der SuperMini im Bootloader.</p>
-            </aside>
+            </div>
             <p>Vorher kannst du ohne PlatformIO auf Tippfehler prüfen; die Prüfung meldet <code>ESP32 syntax check OK</code>:</p>
             <pre><code>bash firmware/esp32/check.sh</code></pre>
           </section>
@@ -272,10 +272,10 @@
               <li><strong>Sonst am Gerät:</strong> Menü → WLAN → Hotspot wählen → Passwort tippen. Wähle es kurz und einfach tippbar, mindestens 8 Zeichen, nur Buchstaben und Ziffern.</li>
               <li><strong>Schlichter Name.</strong> Ein typografischer Apostroph wie in „Toms iPhone“ funktioniert, erscheint aber als <code>?</code>.</li>
             </ol>
-            <aside class="callout tip" aria-label="Tipp">
+            <div class="callout tip" role="note" aria-label="Tipp">
               <p class="callout-title">Was nicht geht</p>
               <p>WLANs mit Anmeldeseite (Hotel, Café, Bahn), Firmen- und Uni-WLAN (WPA2-Enterprise) und versteckte Netze. Unterwegs ist der Handy-Hotspot der verlässliche Weg.</p>
-            </aside>
+            </div>
           </section>
 
           <section class="chapter" id="fehlersuche" aria-labelledby="h-fehlersuche">
@@ -351,13 +351,13 @@
             </div>
             <p class="keyboard-hint">Tastatur: Pfeile oder WASD, Enter oder Leertaste für OK, Rücktaste oder B für Zurück.</p>
             <button type="button" class="btn btn-ghost" data-action="reset">Neu starten</button>
-            <aside class="callout tip" aria-label="Hinweis">
+            <div class="callout tip" role="note" aria-label="Hinweis">
               <p class="callout-title">Nur eine Simulation</p>
               <p>Simuliert: Antworten und WLAN sind nicht echt. Tipp: Frage mit dem Wort 'netz' zeigt den Netzfehler, Hotspot-Passwort ist hotspot123.</p>
-            </aside>
+            </div>
             <div class="display-text">
               <p class="display-text-title" id="display-text-title">Display als Text</p>
-              <pre data-display-text aria-live="polite" aria-atomic="true" aria-labelledby="display-text-title"></pre>
+              <pre data-display-text role="status" aria-live="polite" aria-atomic="true" aria-labelledby="display-text-title"></pre>
             </div>
           </div>
         </div>

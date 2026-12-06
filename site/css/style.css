@@ -272,3 +272,13 @@ td code { white-space: normal; }
 .display-text { margin-top: 1rem; }
 .display-text-title { font-weight: 600; margin: 0 0 0.4rem; font-size: var(--step--1); color: var(--muted); }
 .display-text pre { padding-right: 1rem; white-space: pre; overflow-x: auto; color: var(--text); line-height: 1.35; }
+
+/* Touch screens: standalone controls get at least 44 x 44 px hit areas (WCAG 2.5.5). */
+@media (pointer: coarse) {
+  .brand { min-height: 44px; align-items: center; padding: 0; }
+  .tab { display: inline-flex; align-items: center; min-height: 44px; }
+  .theme-toggle { width: 44px; height: 44px; }
+  .chip { min-height: 44px; }
+  .copy { min-height: 44px; min-width: 44px; }
+  .code pre { min-height: calc(44px + 0.9rem + 2px); }  /* room for the copy button plus its top offset below it */
+}

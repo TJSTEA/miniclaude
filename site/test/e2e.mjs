@@ -110,6 +110,20 @@ try {
   const vw = 390;  // iPhone 13 screen width; the layout viewport grows with overflowing content
   const outside = header.filter((h) => h.left < 0 || h.right > vw).map((h) => `${h.sel} ${h.left.toFixed(0)}..${h.right.toFixed(0)} > ${vw}`);
   check('phone: header controls inside viewport', outside.length === 0, outside.join(', '));
+  // Touch targets: standalone controls at least 44 x 44 CSS px on touch screens.
+  const smallTargets = async () => p.page.evaluate(() => [...document.querySelectorAll('.brand, .tab, #theme-toggle, .chip, .key, .copy')]
+    .filter((e) => e.offsetParent)
+    .map((e) => { const r = e.getBoundingClientRect(); return `${(e.textContent.trim() || e.getAttribute('aria-label') || e.className).slice(0, 20)} ${Math.round(r.width)}x${Math.round(r.height)}`; })
+    .filter((s) => { const [w, h] = s.split(' ').pop().split('x').map(Number); return w < 44 || h < 44; }));
+  const smallGuide = await smallTargets();
+  const cramped = await p.page.evaluate(() => [...document.querySelectorAll('.code')].filter((w) =>
+    w.querySelector('pre').getBoundingClientRect().bottom - w.querySelector('.copy').getBoundingClientRect().bottom < 4).length);
+  check('phone: copy buttons sit inside their code blocks with a margin', cramped === 0, `${cramped} cramped`);
+  await p.page.click('#tab-geraet');
+  await p.page.waitForSelector('#device[data-state="ready"]', { timeout: 20000 });
+  const smallDevice = await smallTargets();
+  check('phone: touch targets at least 44 px', smallGuide.length + smallDevice.length === 0, [...new Set([...smallGuide, ...smallDevice])].join(', '));
+  await p.page.click('#tab-anleitung');
   await p.page.waitForTimeout(500);
   if (shots) await p.page.screenshot({ path: `${shots}/phone.png` });
   check('phone: no console errors', p.problems.length === 0, p.problems.join(' | '));
@@ -182,6 +196,21 @@ try {
   const r1 = await idle.page.evaluate(() => window.__mcRenders);
   check('idle with reduced motion renders nothing for 2 s', r0 > 0 && r1 === r0, `${r0} -> ${r1}`);
   await ictx.close();
+
+  // Direct load of #geraet: the panel paints at once (no entrance animation) and the 3D code
+  // is fetched only after the first paint, so it never delays the first content.
+  const lctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const direct = await openPage(lctx);
+  await direct.page.goto(`${url}#geraet`);
+  await direct.page.waitForSelector('#device[data-state="ready"]', { timeout: 20000 });
+  check('direct load of #geraet: no entrance animation', !(await direct.page.$eval('#geraet', (p) => p.classList.contains('is-entering'))));
+  const order = await direct.page.evaluate(() => {
+    const fcp = performance.getEntriesByName('first-contentful-paint')[0]?.startTime;
+    const three = performance.getEntriesByType('resource').find((e) => e.name.endsWith('three.core.js'))?.startTime;
+    return { fcp, three };
+  });
+  check('direct load of #geraet: 3D code requested after first paint', order.fcp > 0 && order.three > order.fcp, JSON.stringify(order));
+  await lctx.close();
 
   // The whole device stays inside the canvas in every camera view, on phone, tablet and desktop.
   for (const [label, opts] of [['phone', devices['iPhone 13']], ['tablet', devices['iPad Mini']], ['desktop', { viewport: { width: 1280, height: 800 } }]]) {

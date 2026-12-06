@@ -1,6 +1,6 @@
 # Projekt-Website (Design)
 
-Stand: 2026-12-05 · Status: Entwurf, wartet auf Freigabe (Gestaltung, Optimierung, Sicherheit nach Nutzer-Feedback ergänzt) · Ergänzung zu `2026-12-05-miniclaude-design.md` und `2026-12-05-firmware-design.md`
+Stand: 2026-12-05 · Status: freigegeben und umgesetzt (2026-12-06); Seite unter https://tjstea.github.io/miniclaude/, sobald Pages auf „GitHub Actions“ gestellt ist · Ergänzung zu `2026-12-05-miniclaude-design.md` und `2026-12-05-firmware-design.md`
 
 ## Absicht und Warum
 Der Nutzer will eine Website zum MiniClaude-Projekt auf GitHub Pages: **für sich allein**, aber **überall aufrufbar**, ohne sich mit Dateien herumzuschlagen. Zwei Reiter: eine **Anleitung** zum Nachschlagen beim Bauen und ein **3D-Modell** des fertigen Geräts im Pixel-/Voxel-Stil, das man **bedienen** kann (Weg B, vom Nutzer gewählt: "es soll gut ausgearbeitet sein"). Daraus folgt: Die Seite wird vor allem am **Handy** neben dem Lötkolben benutzt.

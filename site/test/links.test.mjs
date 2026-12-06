@@ -75,3 +75,18 @@ test('eleven_chapters_in_order', () => {
   positions.forEach((p, i) => assert.ok(p > 0, `chapter ${ids[i]} missing`));
   assert.deepEqual([...positions].sort((a, b) => a - b), positions);
 });
+
+// Accessibility audit findings (axe): repeated same-named landmarks, a name on a generic element.
+test('callouts_are_notes_not_landmarks', () => {
+  assert.equal((html.match(/<aside\b[^>]*class="callout/g) ?? []).length, 0, 'callouts must not be <aside> landmarks');
+  const callouts = html.match(/<div class="callout[^"]*"[^>]*>/g) ?? [];
+  assert.ok(callouts.length >= 9, `expected the guide's callouts, found ${callouts.length}`);
+  for (const c of callouts) assert.match(c, /role="note"/, c);
+});
+
+test('display_text_live_region_has_a_role_that_allows_a_name', () => {
+  const pre = html.match(/<pre data-display-text[^>]*>/)?.[0];
+  assert.ok(pre, 'display text missing');
+  assert.match(pre, /role="status"/);
+  assert.match(pre, /aria-labelledby="display-text-title"/);
+});
